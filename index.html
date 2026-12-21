@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Crypto Mining Simulator</title>
+<script src="https://telegram.org"></script>
+<style>
+  :root {
+    --bg: #070b0a;
+    --card: rgba(16, 26, 23, 0.78);
+    --border: rgba(52, 211, 153, 0.22);
+    --accent: #10b981;
+    --accent-glow: rgba(16, 185, 129, 0.35);
+    --gold: #fbbf24;
+    --text: #ecfdf5;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: radial-gradient(circle at 20% 0%, #0d2b22 0%, var(--bg) 55%), var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 18px 16px 96px;
+    overflow-x: hidden;
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(34px) scale(0.97);
+    transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1), transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0) scale(1); }
+  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .badge { background: rgba(16, 185, 129, 0.14); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 12px; color: var(--accent); font-weight: 600; }
+  .card { background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 22px; padding: 18px; margin-bottom: 16px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); }
+  .bal-label { font-size: 13px; color: var(--muted); }
+  .bal-val { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; background: linear-gradient(90deg, #fff, #6ee7b7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 4px 0 10px; }
+  .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .stat-box { background: rgba(7, 14, 12, 0.65); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 12px; }
+  .stat-box span { display: block; font-size: 11px; color: var(--muted); }
+  .stat-box strong { font-size: 16px; color: var(--gold); margin-top: 2px; display: block; }
+  .btn-main { width: 100%; padding: 15px; border: none; border-radius: 16px; background: linear-gradient(135deg, #10b981, #059669); color: #032219; font-weight: 800; font-size: 15px; box-shadow: 0 8px 24px var(--accent-glow); cursor: pointer; transition: transform 0.25s ease; margin-top: 14px; }
+  .btn-main:active { transform: scale(0.97); }
+  .sec-title { font-size: 17px; font-weight: 700; margin: 22px 0 12px; display: flex; align-items: center; gap: 8px; }
+  .item { display: flex; align-items: center; justify-content: space-between; background: rgba(10, 18, 16, 0.72); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 14px; margin-bottom: 10px; transition: border-color 0.35s ease, transform 0.35s ease; }
+  .item:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .item-info h4 { font-size: 14px; font-weight: 700; }
+  .item-info p { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .btn-buy { background: rgba(16, 185, 129, 0.16); border: 1px solid var(--accent); color: #6ee7b7; font-weight: 700; font-size: 12px; padding: 9px 13px; border-radius: 12px; cursor: pointer; white-space: nowrap; }
+  .btn-buy:active { background: var(--accent); color: #042219; }
+  .coin-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .coin-tab { padding: 9px 4px; border-radius: 12px; text-align: center; background: rgba(255,255,255,0.04); border: 1px solid transparent; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--muted); transition: all 0.3s ease; }
+  .coin-tab.active { border-color: var(--accent); color: var(--text); background: rgba(16,185,129,0.16); }
+  .nav-bar { position: fixed; bottom: 14px; left: 16px; right: 16px; background: rgba(10, 18, 16, 0.9); backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 20px; display: flex; justify-content: space-around; padding: 10px 6px; z-index: 50; }
+  .nav-bar a { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 12px; }
+  .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-80px); background: #10b981; color: #042219; font-weight: 700; font-size: 13px; padding: 10px 18px; border-radius: 999px; z-index: 99; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div id="toast" class="toast">Собрано!</div>
+
+<div class="header reveal">
+  <div>
+    <div style="font-size:12px;color:var(--muted)">Крипто-Империя</div>
+    <div id="uname" style="font-size:18px;font-weight:800">Майнер</div>
+  </div>
+  <div class="badge" id="hr-badge">⚡ 15 MH/s</div>
+</div>
+
+<div id="sec-farm" class="card reveal">
+  <div class="bal-label">Общий баланс капитала</div>
+  <div class="bal-val" id="bal-usd">150.00 $</div>
+  <div class="stats-row">
+    <div class="stat-box"><span>Накоплено в буфере</span><strong id="pend-val">0.000000 TON</strong></div>
+    <div class="stat-box"><span>Активный курс</span><strong id="rate-val">6.80 $</strong></div>
+  </div>
+  <div class="coin-tabs" id="coin-tabs"></div>
+  <button class="btn-main" onclick="collectCrypto()">⛏ Собрать и обменять в $</button>
+</div>
+<div id="sec-shop" class="sec-title reveal">🖥 Процессоры и видеокарты</div>
+<div id="rig-list"></div>
+
+<div id="sec-upg" class="sec-title reveal">⚡ Улучшения и разгон</div>
+<div id="upg-list"></div>
+
+<div class="nav-bar">
+  <a href="#sec-farm" onclick="smoothTo(event, 'sec-farm')">⛏ Ферма</a>
+  <a href="#sec-shop" onclick="smoothTo(event, 'sec-shop')">🖥 Железо</a>
+  <a href="#sec-upg" onclick="smoothTo(event, 'sec-upg')">⚡ Разгон</a>
+</div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.expand(); tg.ready(); }
+const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || { id: 1780243353, first_name: "Майнер" };
+document.getElementById("uname").textContent = u.first_name || "Майнер";
+
+const RIGS = [
+  { id: 1, name: "Intel Celeron G5900", hash: 15, price: 120, emoji: "🖥" },
+  { id: 2, name: "AMD Ryzen 5 5600X", hash: 55, price: 450, emoji: "⚙️" },
+  { id: 3, name: "Intel Core i9-14900K", hash: 160, price: 1400, emoji: "🔥" },
+  { id: 4, name: "NVIDIA RTX 3080 Ti", hash: 480, price: 4200, emoji: "🎮" },
+  { id: 5, name: "NVIDIA RTX 4090 OC", hash: 1350, price: 11500, emoji: "💎" },
+  { id: 6, name: "ASIC Antminer S21 Pro", hash: 4200, price: 34000, emoji: "🏭" },
+  { id: 7, name: "Квантовый Крипто-Кластер", hash: 15000, price: 110000, emoji: "🚀" }
+];
+const UPGS = [
+  { key: "cool", name: "Водяное охлаждение", price: 250, mult: 1.65, desc: "+15% к скорости добычи", emoji: "❄️" },
+  { key: "psu", name: "Блок питания Platinum", price: 400, mult: 1.75, desc: "+20% к эффективности", emoji: "⚡" },
+  { key: "oc", name: "Разгон ядра и памяти", price: 700, mult: 1.85, desc: "+25% к хешрейту", emoji: "🚀" },
+  { key: "ai", name: "ИИ-трейдер биржи", price: 1500, mult: 2.0, desc: "+10% к курсу продажи", emoji: "🤖" }
+];
+const COINS = {
+  BTC: { base: 65000, rate: 0.000018, emoji: "₿" },
+  ETH: { base: 3400, rate: 0.00035, emoji: "Ξ" },
+  TON: { base: 6.8, rate: 0.18, emoji: "💎" },
+  DOGE: { base: 0.32, rate: 3.8, emoji: "🐕" }
+};
+
+let state = JSON.parse(localStorage.getItem("mining_v1_" + u.id) || "null") || {
+  balance: 150, coin: "TON", pending: 0, rigs: { 1: 1 }, upgs: { cool: 0, psu: 0, oc: 0, ai: 0 }
+};
+
+function saveState() { localStorage.setItem("mining_v1_" + u.id, JSON.stringify(state)); }
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2400);
+}
+function getHash() {
+  let h = 10;
+  RIGS.forEach(r => h += (state.rigs[r.id] || 0) * r.hash);
+  const m = 1 + (state.upgs.cool||0)*0.15 + (state.upgs.psu||0)*0.20 + (state.upgs.oc||0)*0.25;
+  return Math.round(h * m);
+}
+function getPrice(sym) {
+  const w = 1 + 0.15 * Math.sin(Date.now() / 60000 + sym.length);
+  const ai = 1 + (state.upgs.ai || 0) * 0.10;
+  return +(COINS[sym].base * w * ai).toFixed(COINS[sym].base < 10 ? 4 : 2);
+}
+
+function renderAll() {
+  const hr = getHash();
+  document.getElementById("hr-badge").textContent = `⚡ ${hr} MH/s`;
+  document.getElementById("bal-usd").textContent = `${state.balance.toFixed(2)} $`;
+  document.getElementById("pend-val").textContent = `${state.pending.toFixed(6)} ${state.coin}`;
+  document.getElementById("rate-val").textContent = `${getPrice(state.coin)} $`;
+
+  document.getElementById("coin-tabs").innerHTML = Object.keys(COINS).map(s =>
+    `<div class="coin-tab ${state.coin===s?'active':''}" onclick="setCoin('${s}')">${COINS[s].emoji} ${s}</div>`
+  ).join("");
+
+  document.getElementById("rig-list").innerHTML = RIGS.map(r => {
+    const owned = state.rigs[r.id] || 0;
+    const cost = Math.round(r.price * Math.pow(1.25, owned));
+    return `<div class="item reveal visible">
+      <div class="item-info"><h4>${r.emoji} ${r.name} (${owned})</h4><p>+${r.hash} MH/s к ферме</p></div>
+      <button class="btn-buy" onclick="buyRig(${r.id}, ${cost})">${cost} $</button>
+    </div>`;
+  }).join("");
+
+  document.getElementById("upg-list").innerHTML = UPGS.map(ug => {
+    const lvl = state.upgs[ug.key] || 0;
+    const cost = Math.round(ug.price * Math.pow(ug.mult, lvl));
+    return `<div class="item reveal visible">
+      <div class="item-info"><h4>${ug.emoji} ${ug.name} (Ур. ${lvl})</h4><p>${ug.desc}</p></div>
+      <button class="btn-buy" onclick="buyUpg('${ug.key}', ${cost})">${cost} $</button>
+    </div>`;
+  }).join("");
+}
+
+function setCoin(s) { state.coin = s; state.pending = 0; saveState(); renderAll(); }
+function collectCrypto() {
+  if (state.pending <= 0) return showToast("⏳ Подожди пару секунд для добычи");
+  const usd = +(state.pending * getPrice(state.coin)).toFixed(2);
+  state.balance = +(state.balance + Math.max(0.05, usd)).toFixed(2);
+  state.pending = 0; saveState(); renderAll();
+  showToast(`💰 Собрано и продано за +${Math.max(0.05, usd)} $!`);
+}
+function buyRig(id, cost) {
+  if (state.balance < cost) return showToast("💵 Не хватает $ на покупку");
+  state.balance = +(state.balance - cost).toFixed(2);
+  state.rigs[id] = (state.rigs[id] || 0) + 1;
+  saveState(); renderAll(); showToast("🖥 Новое железо установлено!");
+}
+function buyUpg(key, cost) {
+  if (state.balance < cost) return showToast("💵 Не хватает $ на улучшение");
+  state.balance = +(state.balance - cost).toFixed(2);
+  state.upgs[key] = (state.upgs[key] || 0) + 1;
+  saveState(); renderAll(); showToast("⚡ Улучшение активировано!");
+}
+
+function smoothTo(e, id) {
+  e.preventDefault();
+  const target = document.getElementById(id);
+  if (!target) return;
+  const startY = window.scrollY;
+  const endY = target.getBoundingClientRect().top + startY - 14;
+  const duration = 950;
+  let startTime = null;
+  function step(ts) {
+    if (!startTime) startTime = ts;
+    const p = Math.min(1, (ts - startTime) / duration);
+    const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    window.scrollTo(0, startY + (endY - startY) * ease);
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) en.target.classList.add("visible"); });
+}, { threshold: 0.08 });
+document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
+
+setInterval(() => {
+  const hr = getHash();
+  state.pending += (hr / 10) * (COINS[state.coin].rate / 360);
+  document.getElementById("pend-val").textContent = `${state.pending.toFixed(6)} ${state.coin}`;
+  document.getElementById("rate-val").textContent = `${getPrice(state.coin)} $`;
+}, 1000);
+
+renderAll();
+</script>
+</body>
+</html>

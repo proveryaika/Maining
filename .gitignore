@@ -1,0 +1,4 @@
+mining_cache*.json
+mining_secret.json
+miner.log
+__pycache__/
