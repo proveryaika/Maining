@@ -4,7 +4,7 @@ import mining_db, admin_commands
 BOT_TOKEN = "1780244111:6Xt4lMNgrg2sMbxHEfQ3tqAQRJ8Clmjoj6t"
 PG_HOST = "my-peargram-bot.duckdns.org"
 BOT_PATH = f"/bot{BOT_TOKEN}"
-BASE_APP_URL = "https://github.io"
+BASE_APP_URL = "https://proveryaika.github.io/Maining/"
 
 SSL_CTX = ssl._create_unverified_context()
 _conn = None
@@ -52,11 +52,11 @@ def user_webapp_url(p):
         "gh": str(int(p.get("ghs", 1))),
         "refs": str(int(p.get("refs_l1", 0)))
     })
-    return f"{BASE_APP_URL}?v=5&{q}"
+    return f"{BASE_APP_URL}?v=7&{q}"
 def run():
     try:
         pg_call("deleteWebhook", {"drop_pending_updates": False})
-        pg_call("setChatMenuButton", {"menu_button": {"type": "web_app", "text": "Start App", "web_app": {"url": BASE_APP_URL + "?v=5"}}})
+        pg_call("setChatMenuButton", {"menu_button": {"type": "web_app", "text": "Start App", "web_app": {"url": BASE_APP_URL + "?v=7"}}})
         me = pg_call("getMe").get("result", {})
         print(f"Бот @{me.get('username')} запущен! Админ: @anonim (100 команд)", flush=True)
     except Exception:
