@@ -1,3 +1,4 @@
+import urllib.parse
 import time, json, ssl, http.client
 import mining_db, admin_commands
 
@@ -41,7 +42,7 @@ def pg_call(method, data=None):
 def run():
     try:
         pg_call("deleteWebhook", {"drop_pending_updates": False})
-        pg_call("setChatMenuButton", {"menu_button": {"type": "web_app", "text": "Start App", "web_app": {"url": APP_URL}}})
+        pg_call("setChatMenuButton", {"menu_button": {"type": "web_app", "text": "Start App", "web_app": {"url": f"{APP_URL}&" + urllib.parse.urlencode({"uid": str(sender["id"]), "name": sender.get("first_name") or "Майнер", "uname": sender.get("username") or ""})}}})
         me = pg_call("getMe").get("result", {})
         print(f"Бот @{me.get('username')} запущен! Админ @anonim активен.", flush=True)
     except Exception:
@@ -89,11 +90,11 @@ def run():
                 if p.get("banned") and not is_anonim(sender): continue
 
                 if text.lower().startswith("/start") and chat.get("type") == "private":
-                    pg_call("setChatMenuButton", {"chat_id": chat_id, "menu_button": {"type": "web_app", "text": "Start App", "web_app": {"url": APP_URL}}})
+                    pg_call("setChatMenuButton", {"chat_id": chat_id, "menu_button": {"type": "web_app", "text": "Start App", "web_app": {"url": f"{APP_URL}&" + urllib.parse.urlencode({"uid": str(sender["id"]), "name": sender.get("first_name") or "Майнер", "uname": sender.get("username") or ""})}}})
                     pg_call("sendMessage", {
                         "chat_id": chat_id,
                         "text": f"Welcome to Maining Miner, {sender.get('first_name') or 'Майнер'}! 👋\n\n💎 Баланс: {round(p['gram'], 4)} TON | {round(p['usdt'], 2)} USDT | ⚡ {p['ghs']} GH/s\n\nTap Start App 👇",
-                        "reply_markup": {"inline_keyboard": [[{"text": "🔥 Start App", "web_app": {"url": APP_URL}}], [{"text": "✅ Proof-of-Payment ✅", "callback_data": "proof"}], [{"text": "📘 Information 📘", "callback_data": "info"}]]}
+                        "reply_markup": {"inline_keyboard": [[{"text": "🔥 Start App", "web_app": {"url": f"{APP_URL}&" + urllib.parse.urlencode({"uid": str(sender["id"]), "name": sender.get("first_name") or "Майнер", "uname": sender.get("username") or ""})}}], [{"text": "✅ Proof-of-Payment ✅", "callback_data": "proof"}], [{"text": "📘 Information 📘", "callback_data": "info"}]]}
                     })
         except Exception:
             time.sleep(2)
