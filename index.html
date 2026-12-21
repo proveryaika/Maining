@@ -6,9 +6,9 @@
 <title>Maining Miner</title>
 <script src="https://telegram.org"></script>
 <style>
-  :root { --bg: #0f1322; --card: #181f36; --blue-grad: linear-gradient(135deg, #2b9cff, #1567d8); --text: #ffffff; --muted: #8b96b2; }
+  :root { --bg: #0f1322; --card: #181f36; --blue-grad: linear-gradient(135deg, #2b9cff, #1567d8); --text: #fff; --muted: #8b96b2; }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-  html, body { background: #0f1322; color: #ffffff; min-height: 100vh; overflow-x: hidden; user-select: none; }
+  html, body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; user-select: none; }
   body { padding: 14px 14px 86px; }
   #splash { position: fixed; inset: 0; background: #111526; z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.4s ease, visibility 0.4s ease; }
   #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -18,15 +18,15 @@
   .bal-card { background: var(--card); border-radius: 15px; padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.05); }
   .bal-left { display: flex; align-items: center; gap: 12px; }
   .coin-badge { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
-  .coin-ton { background: linear-gradient(135deg, #38bdf8, #0284c7); box-shadow: 0 3px 10px rgba(2,132,199,0.4); }
-  .coin-usdt { background: linear-gradient(135deg, #38bdf8, #0ea5e9); box-shadow: 0 3px 10px rgba(14,165,233,0.4); }
+  .coin-ton { background: linear-gradient(135deg, #38bdf8, #0284c7); }
+  .coin-usdt { background: linear-gradient(135deg, #38bdf8, #0ea5e9); }
   .bal-lbl { font-size: 12px; color: var(--muted); }
   .bal-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
   .wallet-ico { width: 36px; height: 36px; border-radius: 10px; background: rgba(34, 148, 255, 0.16); color: #38bdf8; display: flex; align-items: center; justify-content: center; cursor: pointer; }
   .live-ton { text-align: center; font-size: 29px; font-weight: 800; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
   .speed-row { text-align: center; font-size: 14px; font-weight: 700; color: #e2e8f0; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; gap: 6px; }
   .btn-main { width: 100%; background: var(--blue-grad); color: #fff; border: none; border-radius: 13px; padding: 13px 12px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
-  .btn-main:disabled { opacity: 0.45; cursor: default; }
+  .btn-main:disabled { opacity: 0.45; }
   .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .btn-sec { width: 100%; background: #222b45; color: #fff; border: none; border-radius: 13px; padding: 13px; font-size: 15px; font-weight: 700; margin-top: 10px; cursor: pointer; }
   .btn-spin { width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spinBtn 0.7s linear infinite; }
@@ -89,14 +89,15 @@
   <div class="bal-card">
     <div class="bal-left">
       <div class="coin-badge coin-ton"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
-      <div><div class="bal-val" style="font-size:15px;">Daily Bonus</div><div class="bal-lbl" id="daily-sub">+0.015 TON & +1 GH/s (once per 24h)</div></div>
+      <div><div class="bal-val" style="font-size:15px;">Daily Bonus</div><div class="bal-lbl">+0.015 TON & +1 GH/s (24h)</div></div>
     </div>
     <button class="btn-main" id="daily-btn" style="width:auto;padding:9px 15px;font-size:13px;" onclick="claimDaily()">Claim</button>
   </div>
 </div>
+
 <div id="tab-rating" class="tab-view">
   <h3 style="font-size:19px;font-weight:800;margin-bottom:6px;">Rating</h3>
-  <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Нажми на @username, чтобы открыть профиль игрока</p>
+  <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Нажми на @username, чтобы перейти в профиль</p>
   <div id="rating-list" style="display:flex;flex-direction:column;gap:8px;"></div>
 </div>
 
@@ -115,108 +116,51 @@
   <div class="bal-card"><span class="bal-lbl">Баланс USDT</span><b id="prof-usdt">0 USDT</b></div>
 </div>
 
-<div class="modal-bg" id="claim-modal" onclick="if(event.target===this)closeModals()">
-  <div class="modal-box">
-    <h3 style="font-size:20px;font-weight:800;margin-bottom:12px;">Claim TON to Wallet Balance</h3>
-    <p style="font-size:14px;color:#cbd5e1;line-height:1.45;margin-bottom:14px;">Once claimed, the mined TON will be deducted from your mining balance and will be credited to your wallet balance.</p>
-    <div style="font-size:15px;font-weight:700;margin-bottom:18px;">Minimum claim amount is 0.015 TON</div>
-    <button class="btn-main" onclick="confirmClaim()">Claim</button>
-    <button class="btn-sec" onclick="closeModals()">Not yet</button>
-  </div>
-</div>
-
-<div class="modal-bg" id="boost-modal" onclick="if(event.target===this)closeModals()">
-  <div class="modal-box">
-    <h3 style="font-size:20px;font-weight:800;margin-bottom:12px;">Upgrade Turbine</h3>
-    <div style="display:flex;flex-direction:column;gap:8px;">
-      <button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(2, 0.01)"><span>+2 GH/s</span><span>0.01 TON</span></button>
-      <button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(5, 0.03)"><span>+5 GH/s</span><span>0.03 TON</span></button>
-      <button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(15, 0.10)"><span>+15 GH/s</span><span>0.10 TON</span></button>
-      <button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(50, 0.35)"><span>+50 GH/s</span><span>0.35 TON</span></button>
-    </div>
-    <button class="btn-sec" onclick="closeModals()">Not yet</button>
-  </div>
-</div>
+<div class="modal-bg" id="claim-modal" onclick="if(event.target===this)closeModals()"><div class="modal-box"><h3 style="font-size:20px;font-weight:800;margin-bottom:12px;">Claim TON to Wallet Balance</h3><p style="font-size:14px;color:#cbd5e1;line-height:1.45;margin-bottom:14px;">Once claimed, the mined TON will be deducted from your mining balance and will be credited to your wallet balance.</p><div style="font-size:15px;font-weight:700;margin-bottom:18px;">Minimum claim amount is 0.015 TON</div><button class="btn-main" onclick="confirmClaim()">Claim</button><button class="btn-sec" onclick="closeModals()">Not yet</button></div></div>
+<div class="modal-bg" id="boost-modal" onclick="if(event.target===this)closeModals()"><div class="modal-box"><h3 style="font-size:20px;font-weight:800;margin-bottom:12px;">Upgrade Turbine</h3><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(2, 0.01)"><span>+2 GH/s</span><span>0.01 TON</span></button><button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(5, 0.03)"><span>+5 GH/s</span><span>0.03 TON</span></button><button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(15, 0.10)"><span>+15 GH/s</span><span>0.10 TON</span></button><button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(50, 0.35)"><span>+50 GH/s</span><span>0.35 TON</span></button></div><button class="btn-sec" onclick="closeModals()">Not yet</button></div></div>
 
 <nav class="bottom-nav">
-  <button class="nav-item" id="nav-wallet" onclick="goTab('wallet')">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm0 9h-4a1 1 0 0 1 0-2h4v2z"/></svg>
-    <span>Wallet</span>
-  </button>
-  <button class="nav-item" id="nav-rating" onclick="goTab('rating')">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z"/></svg>
-    <span>Rating</span>
-  </button>
-  <button class="nav-item active" id="nav-home" onclick="goTab('home')">
-    <div class="nav-home-pill" id="nav-fan-mini"></div>
-    <span>Home</span>
-  </button>
-  <button class="nav-item" id="nav-missions" onclick="goTab('missions')">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><line x1="16" y1="8" x2="21" y2="3"/></svg>
-    <span>Missions</span>
-  </button>
-  <button class="nav-item" id="nav-more" onclick="goTab('more')">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-    <span>More</span>
-  </button>
+  <button class="nav-item" id="nav-wallet" onclick="goTab('wallet')"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm0 9h-4a1 1 0 0 1 0-2h4v2z"/></svg><span>Wallet</span></button>
+  <button class="nav-item" id="nav-rating" onclick="goTab('rating')"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z"/></svg><span>Rating</span></button>
+  <button class="nav-item active" id="nav-home" onclick="goTab('home')"><div class="nav-home-pill" id="nav-fan-mini"></div><span>Home</span></button>
+  <button class="nav-item" id="nav-missions" onclick="goTab('missions')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><line x1="16" y1="8" x2="21" y2="3"/></svg><span>Missions</span></button>
+  <button class="nav-item" id="nav-more" onclick="goTab('more')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg><span>More</span></button>
 </nav>
 <script>
   const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
   if (tg) { try { tg.ready(); tg.expand(); } catch(e) {} }
 
   function buildTurbineSVG(size) {
-    let blades = "";
+    let b = "";
     for (let i = 0; i < 11; i++) {
-      const deg = (360 / 11) * i;
-      blades += '<path d="M100 100 C114 68, 148 36, 174 52 C188 62, 182 94, 152 104 C132 110, 114 106, 100 100 Z" fill="url(#bG)" stroke="#d8b4fe" stroke-width="0.9" stroke-opacity="0.55" transform="rotate(' + deg + ' 100 100)"/>';
+      b += '<path d="M100 100 C114 68, 148 36, 174 52 C188 62, 182 94, 152 104 C132 110, 114 106, 100 100 Z" fill="url(#bG)" stroke="#d8b4fe" stroke-width="0.9" stroke-opacity="0.55" transform="rotate(' + ((360/11)*i) + ' 100 100)"/>';
     }
-    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 200 200"><defs>' +
-      '<radialGradient id="rG" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#c084fc"/><stop offset="50%" stop-color="#7e22ce"/><stop offset="100%" stop-color="#3b0764"/></radialGradient>' +
-      '<linearGradient id="bG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e9d5ff"/><stop offset="35%" stop-color="#9333ea"/><stop offset="100%" stop-color="#2e1065"/></linearGradient>' +
-      '<radialGradient id="hG" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#1e1b4b"/></radialGradient>' +
-      '</defs><circle cx="100" cy="100" r="95" fill="#18122b" stroke="url(#rG)" stroke-width="8"/>' + blades +
-      '<circle cx="100" cy="100" r="32" fill="url(#hG)" stroke="#c084fc" stroke-width="2"/>' +
-      '<polygon points="100,115 86,93 114,93" fill="none" stroke="#f3e8ff" stroke-width="2.6" stroke-linejoin="round"/>' +
-      '<line x1="100" y1="115" x2="100" y2="93" stroke="#f3e8ff" stroke-width="2.4"/></svg>';
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 200 200"><defs><radialGradient id="rG" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#c084fc"/><stop offset="50%" stop-color="#7e22ce"/><stop offset="100%" stop-color="#3b0764"/></radialGradient><linearGradient id="bG" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e9d5ff"/><stop offset="35%" stop-color="#9333ea"/><stop offset="100%" stop-color="#2e1065"/></linearGradient><radialGradient id="hG" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#1e1b4b"/></radialGradient></defs><circle cx="100" cy="100" r="95" fill="#18122b" stroke="url(#rG)" stroke-width="8"/>' + b + '<circle cx="100" cy="100" r="32" fill="url(#hG)" stroke="#c084fc" stroke-width="2"/><polygon points="100,115 86,93 114,93" fill="none" stroke="#f3e8ff" stroke-width="2.6" stroke-linejoin="round"/><line x1="100" y1="115" x2="100" y2="93" stroke="#f3e8ff" stroke-width="2.4"/></svg>';
   }
-
-  const splashFan = document.getElementById("splash-fan");
-  const mainFan = document.getElementById("main-fan");
-  splashFan.innerHTML = buildTurbineSVG(216);
-  mainFan.innerHTML = buildTurbineSVG(216);
+  const splashFan = document.getElementById("splash-fan"), mainFan = document.getElementById("main-fan");
+  splashFan.innerHTML = buildTurbineSVG(216); mainFan.innerHTML = buildTurbineSVG(216);
   document.getElementById("nav-fan-mini").innerHTML = buildTurbineSVG(18);
-  setTimeout(() => { document.getElementById("splash").classList.add("hide"); }, 900);
+  setTimeout(() => document.getElementById("splash").classList.add("hide"), 900);
 
-  Object.keys(localStorage).forEach(k => { if (!k.startsWith("maining_v10_")) localStorage.removeItem(k); });
-
-  const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
+  Object.keys(localStorage).forEach(k => { if (!k.startsWith("maining_v12_")) localStorage.removeItem(k); });
+  const tgU = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
   const qs = new URLSearchParams(window.location.search);
-  const uid = (tgUser && tgUser.id) ? String(tgUser.id) : (qs.get("uid") || "0");
-  const pFirst = (tgUser && tgUser.first_name) ? tgUser.first_name : (qs.get("name") || "Майнер");
-  const pLast = (tgUser && tgUser.last_name) ? (" " + tgUser.last_name) : "";
-  const pName = (pFirst + pLast).trim();
-  const pUname = (tgUser && tgUser.username) ? tgUser.username : (qs.get("uname") || "");
+  const uid = (tgU && tgU.id) ? String(tgU.id) : (qs.get("uid") || "0");
+  const pName = ((tgU && tgU.first_name) ? tgU.first_name : (qs.get("name") || "Майнер")) + ((tgU && tgU.last_name) ? (" " + tgU.last_name) : "");
+  const pUname = (tgU && tgU.username) ? tgU.username : (qs.get("uname") || "");
 
-  const storeKey = "maining_v10_" + uid;
-  let st = JSON.parse(localStorage.getItem(storeKey) || "null") || {
-    ton: 0, usdt: 0, gh: 1, started: false, mined: 0, txs: [], last_daily: 0, srv_ton: 0, srv_usdt: 0, srv_gh: 1
-  };
-  const srvG = parseFloat(qs.get("g") || "0");
-  const srvU = parseFloat(qs.get("u") || "0");
-  const srvGh = parseInt(qs.get("gh") || "1");
-
+  const storeKey = "maining_v12_" + uid;
+  let st = JSON.parse(localStorage.getItem(storeKey) || "null") || { ton: 0, usdt: 0, gh: 1, started: false, mined: 0, txs: [], last_daily: 0, srv_ton: 0, srv_usdt: 0, srv_gh: 1 };
+  const srvG = parseFloat(qs.get("g") || "0"), srvU = parseFloat(qs.get("u") || "0"), srvGh = parseInt(qs.get("gh") || "1");
   if (srvG > (st.srv_ton || 0)) { const d = srvG - (st.srv_ton || 0); st.ton = parseFloat((st.ton + d).toFixed(6)); st.txs.unshift({ name: "Выдача @anonim", val: "+" + d + " TON", time: new Date().toLocaleTimeString() }); st.srv_ton = srvG; }
   if (srvU > (st.srv_usdt || 0)) { const d = srvU - (st.srv_usdt || 0); st.usdt = parseFloat((st.usdt + d).toFixed(2)); st.txs.unshift({ name: "Выдача @anonim", val: "+" + d + " USDT", time: new Date().toLocaleTimeString() }); st.srv_usdt = srvU; }
   if (srvGh > (st.srv_gh || 1)) { st.gh += (srvGh - (st.srv_gh || 1)); st.srv_gh = srvGh; }
-
   function saveSt() { localStorage.setItem(storeKey, JSON.stringify(st)); }
   saveSt();
-
   let angle = 0, curVel = 0;
   function animateFan() {
-    const targetVel = st.started ? (st.gh <= 1 ? 0.35 : Math.min(20, 0.35 + Math.pow(st.gh - 1, 0.72) * 0.45)) : 0;
-    curVel += (targetVel - curVel) * 0.035;
-    angle = (angle + curVel) % 360;
+    const target = st.started ? (st.gh <= 1 ? 0.35 : Math.min(20, 0.35 + Math.pow(st.gh - 1, 0.72) * 0.45)) : 0;
+    curVel += (target - curVel) * 0.035; angle = (angle + curVel) % 360;
     mainFan.style.transform = "rotate(" + angle.toFixed(2) + "deg)";
     splashFan.style.transform = "rotate(" + ((Date.now() / 6) % 360).toFixed(1) + "deg)";
     requestAnimationFrame(animateFan);
@@ -224,94 +168,61 @@
   requestAnimationFrame(animateFan);
 
   function showToast(text, ok = true) {
-    const t = document.getElementById("toast");
-    document.getElementById("toast-txt").innerText = text;
-    document.getElementById("toast-ico").innerHTML = ok
-      ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="#22c55e"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>'
-      : '<svg width="20" height="20" viewBox="0 0 24 24" fill="#ef4444"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
-    t.classList.add("show");
-    setTimeout(() => t.classList.remove("show"), 2500);
+    const t = document.getElementById("toast"); document.getElementById("toast-txt").innerText = text;
+    document.getElementById("toast-ico").innerHTML = ok ? '<svg width="20" height="20" viewBox="0 0 24 24" fill="#22c55e"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>' : '<svg width="20" height="20" viewBox="0 0 24 24" fill="#ef4444"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
+    t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2500);
   }
 
-  function openUserProfile(uname) {
-    if (!uname) return showToast("У игрока не установлен @username", false);
-    const link = "https://t.me" + uname.replace("@", "");
-    if (tg && tg.openTelegramLink) tg.openTelegramLink(link);
-    else window.open(link, "_blank");
+  function openUserProfile(un) {
+    if (!un) return showToast("У игрока нет @username", false);
+    const link = "https://t.me" + un.replace("@", "");
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, "_blank");
   }
 
   function renderRating() {
     const raw = qs.get("top") || "";
-    let list = raw ? raw.split(";").filter(Boolean).map(row => {
-      const c = row.split("|");
-      return { uname: c[0] || "", name: c[1] || "Майнер", ton: parseFloat(c[2] || "0"), usdt: parseFloat(c[3] || "0"), ghs: parseInt(c[4] || "1") };
-    }) : [];
-    const meIdx = list.findIndex(x => (pUname && x.uname.toLowerCase() === pUname.toLowerCase()) || x.name === pName);
-    if (meIdx >= 0) { list[meIdx].ton = Math.max(list[meIdx].ton, st.ton); list[meIdx].usdt = Math.max(list[meIdx].usdt, st.usdt); list[meIdx].ghs = Math.max(list[meIdx].ghs, st.gh); }
+    let list = raw ? raw.split(";").filter(Boolean).map(r => { const c = r.split("|"); return { uname: c[0]||"", name: c[1]||"Майнер", ton: parseFloat(c[2]||"0"), usdt: parseFloat(c[3]||"0"), ghs: parseInt(c[4]||"1") }; }) : [];
+    const idx = list.findIndex(x => (pUname && x.uname.toLowerCase() === pUname.toLowerCase()) || x.name === pName);
+    if (idx >= 0) { list[idx].ton = Math.max(list[idx].ton, st.ton); list[idx].usdt = Math.max(list[idx].usdt, st.usdt); list[idx].ghs = Math.max(list[idx].ghs, st.gh); }
     else list.push({ uname: pUname, name: pName, ton: st.ton, usdt: st.usdt, ghs: st.gh });
     list.sort((a, b) => ((b.ton * 0.72 + b.usdt) - (a.ton * 0.72 + a.usdt)) || (b.ghs - a.ghs));
-    document.getElementById("rating-list").innerHTML = list.map((u, i) => {
-      const label = u.uname ? ("@" + u.uname) : u.name;
-      const worth = (u.ton * 0.72 + u.usdt).toFixed(2);
-      return '<div class="bal-card" style="cursor:pointer;" onclick="openUserProfile(\'' + u.uname + '\')">' +
-        '<div><div style="font-weight:800;font-size:15px;">' + (i + 1) + '. <span style="color:#38bdf8;">' + label + '</span></div>' +
-        '<div class="bal-lbl">' + u.ton.toFixed(4) + ' TON • ' + u.usdt.toFixed(2) + ' USDT • ' + u.ghs + ' GH/s</div></div>' +
-        '<div style="font-weight:800;color:#4ade80;">$' + worth + '</div></div>';
-    }).join("");
+    document.getElementById("rating-list").innerHTML = list.map((u, i) => '<div class="bal-card" style="cursor:pointer;" onclick="openUserProfile(\'' + u.uname + '\')"><div><div style="font-weight:800;font-size:15px;">' + (i+1) + '. <span style="color:#38bdf8;">' + (u.uname ? "@"+u.uname : u.name) + '</span></div><div class="bal-lbl">' + u.ton.toFixed(4) + ' TON • ' + u.usdt + ' USDT • ' + u.ghs + ' GH/s</div></div><div style="font-weight:800;color:#4ade80;">$' + (u.ton*0.72+u.usdt).toFixed(2) + '</div></div>').join("");
   }
-
   function renderButtons() {
-    const area = document.getElementById("action-area");
-    if (!st.started) area.innerHTML = '<button class="btn-main" id="start-btn" onclick="startMining()"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Start Mining</span></button>';
-    else area.innerHTML = '<div class="btn-grid"><button class="btn-main" onclick="openModal(\'claim-modal\')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6"/><path d="M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg><span>Claim</span></button><button class="btn-main" onclick="openModal(\'boost-modal\')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg><span>Boost</span></button></div>';
+    const a = document.getElementById("action-area");
+    if (!st.started) a.innerHTML = '<button class="btn-main" id="start-btn" onclick="startMining()"><svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>Start Mining</span></button>';
+    else a.innerHTML = '<div class="btn-grid"><button class="btn-main" onclick="openModal(\'claim-modal\')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6"/><path d="M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg><span>Claim</span></button><button class="btn-main" onclick="openModal(\'boost-modal\')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg><span>Boost</span></button></div>';
   }
 
   function updateUI() {
-    document.getElementById("ton-bal-1").innerText = st.ton.toFixed(4) + " TON (~$" + (st.ton * 0.72).toFixed(2) + ")";
+    document.getElementById("ton-bal-1").innerText = st.ton.toFixed(4) + " TON (~$" + (st.ton*0.72).toFixed(2) + ")";
     document.getElementById("ton-bal-2").innerText = st.ton.toFixed(4) + " TON";
-    document.getElementById("usdt-bal-1").innerText = st.usdt + " USDT";
-    document.getElementById("usdt-bal-2").innerText = st.usdt + " USDT";
+    document.getElementById("usdt-bal-1").innerText = st.usdt + " USDT"; document.getElementById("usdt-bal-2").innerText = st.usdt + " USDT";
     document.getElementById("live-counter").innerText = st.mined.toFixed(9) + " TON";
     document.getElementById("speed-txt").innerText = (st.started ? st.gh : 0) + " GH/s";
-    document.getElementById("prof-ava").innerText = pName.charAt(0).toUpperCase();
-    document.getElementById("prof-name").innerText = pName;
+    document.getElementById("prof-ava").innerText = pName.charAt(0).toUpperCase(); document.getElementById("prof-name").innerText = pName;
     document.getElementById("prof-uname").innerText = pUname ? ("@" + pUname) : "Никнейм не указан";
     document.getElementById("prof-id").innerText = "PearGram ID: " + uid;
     document.getElementById("prof-status").innerText = (pUname.toLowerCase() === "anonim" || uid === "1780243353") ? "Администратор (@anonim)" : "Игрок Maining Miner";
     document.getElementById("prof-lvl").innerText = "Уровень " + (st.gh >= 50 ? 5 : st.gh >= 15 ? 4 : st.gh >= 6 ? 3 : st.gh >= 3 ? 2 : 1);
-    document.getElementById("prof-gh").innerText = st.gh + " GH/s";
-    document.getElementById("prof-ton").innerText = st.ton.toFixed(4) + " TON";
-    document.getElementById("prof-usdt").innerText = st.usdt + " USDT";
-
-    const leftMs = (st.last_daily + 86400000) - Date.now();
-    const dBtn = document.getElementById("daily-btn");
-    if (leftMs > 0) {
-      const hrs = Math.ceil(leftMs / 3600000);
-      dBtn.disabled = true; dBtn.innerText = hrs + "h left";
-    } else { dBtn.disabled = false; dBtn.innerText = "Claim"; }
-
-    const txBox = document.getElementById("tx-box");
-    if (st.txs.length) txBox.innerHTML = st.txs.map(t => '<div class="bal-card"><div><div class="bal-val" style="font-size:14px;">' + t.name + '</div><div class="bal-lbl">' + t.time + '</div></div><div style="color:#38bdf8;font-weight:800;">' + t.val + '</div></div>').join("");
+    document.getElementById("prof-gh").innerText = st.gh + " GH/s"; document.getElementById("prof-ton").innerText = st.ton.toFixed(4) + " TON"; document.getElementById("prof-usdt").innerText = st.usdt + " USDT";
+    const leftMs = (st.last_daily + 86400000) - Date.now(), dBtn = document.getElementById("daily-btn");
+    if (leftMs > 0) { dBtn.disabled = true; dBtn.innerText = Math.ceil(leftMs / 3600000) + "h left"; } else { dBtn.disabled = false; dBtn.innerText = "Claim"; }
+    if (st.txs.length) document.getElementById("tx-box").innerHTML = st.txs.map(t => '<div class="bal-card"><div><div class="bal-val" style="font-size:14px;">' + t.name + '</div><div class="bal-lbl">' + t.time + '</div></div><div style="color:#38bdf8;font-weight:800;">' + t.val + '</div></div>').join("");
     renderRating();
   }
 
-  function startMining() {
-    const btn = document.getElementById("start-btn");
-    if (!btn) return;
-    btn.innerHTML = '<div class="btn-spin"></div><span>Start Mining</span>';
-    setTimeout(() => { st.started = true; saveSt(); renderButtons(); updateUI(); showToast("Mining started! :)", true); }, 550);
-  }
+  function startMining() { const b = document.getElementById("start-btn"); if (!b) return; b.innerHTML = '<div class="btn-spin"></div><span>Start Mining</span>'; setTimeout(() => { st.started = true; saveSt(); renderButtons(); updateUI(); showToast("Mining started! :)", true); }, 550); }
   setInterval(() => { if (st.started) { st.mined += (st.gh * 0.00000012); document.getElementById("live-counter").innerText = st.mined.toFixed(9) + " TON"; } }, 100);
-  function goTab(n) { document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active")); document.getElementById("tab-" + n).classList.add("active"); document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active")); document.getElementById("nav-" + n).classList.add("active"); }
+  function goTab(n) { document.querySelectorAll(".tab-view").forEach(v => v.classList.remove("active")); document.getElementById("tab-"+n).classList.add("active"); document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active")); document.getElementById("nav-"+n).classList.add("active"); }
   function openModal(id) { document.getElementById(id).classList.add("open"); }
   function closeModals() { document.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("open")); }
-  function confirmClaim() { if (st.mined < 0.015) return showToast("Minimum claim amount is 0.015 TON", false); const got = parseFloat(st.mined.toFixed(6)); st.ton = parseFloat((st.ton + got).toFixed(6)); st.mined = 0; st.txs.unshift({ name: "Claim TON", val: "+" + got + " TON", time: new Date().toLocaleTimeString() }); saveSt(); updateUI(); closeModals(); showToast("Claimed +" + got + " TON!", true); }
-  function buyBoost(addGh, cost) { if (st.ton < cost) return showToast("Not enough TON (need " + cost + ")", false); st.ton = parseFloat((st.ton - cost).toFixed(4)); st.gh += addGh; st.started = true; st.txs.unshift({ name: "Boost +" + addGh + " GH/s", val: "-" + cost + " TON", time: new Date().toLocaleTimeString() }); saveSt(); renderButtons(); updateUI(); closeModals(); showToast("Power upgraded +" + addGh + " GH/s!", true); }
-  function swapTonToUsdt() { if (st.ton <= 0) return showToast("No TON to swap", false); const usd = parseFloat((st.ton * 0.72).toFixed(2)); st.usdt = parseFloat((st.usdt + usd).toFixed(2)); st.txs.unshift({ name: "Swap TON -> USDT", val: "+$" + usd + " USDT", time: new Date().toLocaleTimeString() }); st.ton = 0; saveSt(); updateUI(); showToast("Swapped for +$" + usd + " USDT!", true); }
+  function confirmClaim() { if (st.mined < 0.015) return showToast("Minimum claim amount is 0.015 TON", false); const g = parseFloat(st.mined.toFixed(6)); st.ton = parseFloat((st.ton + g).toFixed(6)); st.mined = 0; st.txs.unshift({ name: "Claim TON", val: "+" + g + " TON", time: new Date().toLocaleTimeString() }); saveSt(); updateUI(); closeModals(); showToast("Claimed +" + g + " TON!", true); }
+  function buyBoost(a, c) { if (st.ton < c) return showToast("Not enough TON (need " + c + ")", false); st.ton = parseFloat((st.ton - c).toFixed(4)); st.gh += a; st.started = true; st.txs.unshift({ name: "Boost +" + a + " GH/s", val: "-" + c + " TON", time: new Date().toLocaleTimeString() }); saveSt(); renderButtons(); updateUI(); closeModals(); showToast("Power upgraded +" + a + " GH/s!", true); }
+  function swapTonToUsdt() { if (st.ton <= 0) return showToast("No TON to swap", false); const u = parseFloat((st.ton * 0.72).toFixed(2)); st.usdt = parseFloat((st.usdt + u).toFixed(2)); st.txs.unshift({ name: "Swap TON -> USDT", val: "+$" + u + " USDT", time: new Date().toLocaleTimeString() }); st.ton = 0; saveSt(); updateUI(); showToast("Swapped for +$" + u + " USDT!", true); }
   function claimDaily() { if (Date.now() < st.last_daily + 86400000) return showToast("Come back tomorrow!", false); st.last_daily = Date.now(); st.ton = parseFloat((st.ton + 0.015).toFixed(4)); st.gh += 1; st.txs.unshift({ name: "Daily Bonus", val: "+0.015 TON & +1 GH/s", time: new Date().toLocaleTimeString() }); saveSt(); updateUI(); showToast("Daily bonus claimed!", true); }
 
-  renderButtons();
-  updateUI();
+  renderButtons(); updateUI();
 </script>
 </body>
 </html>

@@ -61,7 +61,7 @@ def user_webapp_url(p):
 def run():
     try:
         pg_call("deleteWebhook", {"drop_pending_updates": False})
-        pg_call("setChatMenuButton", {"menu_button": {"type": "web_app", "text": "Start App", "web_app": {"url": BASE_APP_URL + "?v=10" + "?v=10"}}})
+        pg_call("setChatMenuButton", {"menu_button": {"type": "web_app", "text": "Start App", "web_app": {"url": BASE_APP_URL + "?v=12" + "?v=12"}}})
         me = pg_call("getMe").get("result", {})
         print(f"Бот @{me.get('username')} запущен! Админ: @anonim (100 команд)", flush=True)
     except Exception:
