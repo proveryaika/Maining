@@ -4,7 +4,7 @@ import mining_db
 BOT_TOKEN = "1780244111:6Xt4lMNgrg2sMbxHEfQ3tqAQRJ8Clmjoj6t"
 PG_HOST = "".join(["my-peargram-bot", ".duckdns.org"])
 BOT_PATH = f"/bot{BOT_TOKEN}"
-BASE_APP_URL = "".join(["https://github.io", "/Maining/"])
+BASE_APP_URL = "https://proveryaika.github.io/Maining/"
 
 SSL_CTX = ssl._create_unverified_context()
 _conn = None
