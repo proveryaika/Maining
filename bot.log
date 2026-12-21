@@ -1,4 +1,2 @@
 nohup: ignoring input
-  File "/data/data/com.termux/files/home/Maining/mining_bot.py", line 272
-    "text": "👇 Используй меню ниже для быстрого запуска:",
-IndentationError: unexpected indent
+Бот @maining_bot запущен! Админ: @anonim (100 команд)
