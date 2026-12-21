@@ -90,7 +90,7 @@ def user_webapp_url(p):
     arr = sorted(db.values(), key=lambda x: (float(x.get("gram", 0))*0.72 + float(x.get("usdt", 0)), int(x.get("ghs", 1))), reverse=True)[:30]
     top_str = ";".join(f"{x.get('username') or ''}|{x.get('first_name') or 'Майнер'}|{round(float(x.get('gram',0)),4)}|{round(float(x.get('usdt',0)),2)}|{int(x.get('ghs',1))}" for x in arr)
     q = urllib.parse.urlencode({
-        "v": "15", "uid": str(p["user_id"]), "name": str(p.get("first_name") or "Майнер"),
+        "v": "20", "uid": str(p["user_id"]), "name": str(p.get("first_name") or "Майнер"),
         "uname": str(p.get("username") or ""), "g": str(round(float(p.get("gram", 0)), 4)),
         "u": str(round(float(p.get("usdt", 0)), 2)), "gh": str(int(p.get("ghs", 1))),
         "api": f"http://127.0.0.1:{API_PORT}", "top": top_str
@@ -101,7 +101,7 @@ def run():
     threading.Thread(target=lambda: ThreadingHTTPServer(("0.0.0.0", API_PORT), SyncHandler).serve_forever(), daemon=True).start()
     try:
         pg_call("deleteWebhook", {"drop_pending_updates": False})
-        pg_call("setChatMenuButton", {"menu_button": {"type": "web_app", "text": "Start App", "web_app": {"url": BASE_APP_URL + "?v=15"}}})
+        pg_call("setChatMenuButton", {"menu_button": {"type": "web_app", "text": "Start App", "web_app": {"url": BASE_APP_URL + "?v=20"}}})
         me = pg_call("getMe").get("result", {})
         print(f"Бот @{me.get('username')} запущен! API: {API_PORT}", flush=True)
     except Exception:

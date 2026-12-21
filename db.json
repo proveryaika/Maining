@@ -2,11 +2,11 @@
   "players": {
     "1780243353": {
       "user_id": "1780243353",
-      "first_name": "skebob",
+      "first_name": "Майнер",
       "username": "anonim",
-      "gram": 30.0,
+      "gram": 3.0038,
       "usdt": 0.0,
-      "ghs": 1,
+      "ghs": 1204,
       "mined": 0.0,
       "level": 1,
       "refs_l1": 0,
@@ -21,14 +21,49 @@
       "energy": 100,
       "txs": [
         {
-          "date": "23:37 21.12",
-          "type": "Выдача TON",
-          "sum": "+15.0 TON"
+          "name": "Daily Bonus",
+          "val": "+0.015 TON & +1 GH/s",
+          "time": "23:44:30"
         },
         {
-          "date": "23:37 21.12",
-          "type": "Выдача TON",
-          "sum": "+15.0 TON"
+          "name": "Claim TON",
+          "val": "+0.018756 TON",
+          "time": "23:43:55"
+        },
+        {
+          "name": "Boost +200 GH/s",
+          "val": "-4.5 TON",
+          "time": "23:43:48"
+        },
+        {
+          "name": "Boost +200 GH/s",
+          "val": "-4.5 TON",
+          "time": "23:43:44"
+        },
+        {
+          "name": "Boost +200 GH/s",
+          "val": "-4.5 TON",
+          "time": "23:43:44"
+        },
+        {
+          "name": "Boost +200 GH/s",
+          "val": "-4.5 TON",
+          "time": "23:43:43"
+        },
+        {
+          "name": "Boost +200 GH/s",
+          "val": "-4.5 TON",
+          "time": "23:43:41"
+        },
+        {
+          "name": "Boost +200 GH/s",
+          "val": "-4.5 TON",
+          "time": "23:43:35"
+        },
+        {
+          "name": "Boost +2 GH/s",
+          "val": "-0.03 TON",
+          "time": "23:43:33"
         }
       ],
       "upgs": {},
