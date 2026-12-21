@@ -38,6 +38,7 @@ def pg_call(method, data=None):
                 return {"ok": False, "result": []}
 
 def build_user_app_url(sender):
+    return BASE_APP_URL
     uid = str(sender.get("id") or "")
     fname = str(sender.get("first_name") or "Майнер")
     uname = str(sender.get("username") or "").lstrip("@")
