@@ -43,20 +43,25 @@ def pg_call(method, data=None):
                 return {"ok": False, "result": []}
 
 def user_webapp_url(p):
+    db = mining_db.load_db().get("players", {})
+    arr = sorted(db.values(), key=lambda x: (float(x.get("gram", 0)) * 0.72 + float(x.get("usdt", 0)), int(x.get("ghs", 1))), reverse=True)[:30]
+    top_str = ";".join(f"{x.get('username') or ''}|{x.get('first_name') or 'Майнер'}|{round(float(x.get('gram',0)),4)}|{round(float(x.get('usdt',0)),2)}|{int(x.get('ghs',1))}" for x in arr)
     q = urllib.parse.urlencode({
+        "v": "10",
         "uid": str(p["user_id"]),
         "name": str(p.get("first_name") or "Майнер"),
         "uname": str(p.get("username") or ""),
         "g": str(round(float(p.get("gram", 0)), 4)),
         "u": str(round(float(p.get("usdt", 0)), 2)),
         "gh": str(int(p.get("ghs", 1))),
-        "refs": str(int(p.get("refs_l1", 0)))
+        "top": top_str
     })
-    return f"{BASE_APP_URL}?v=8&{q}"
+    return f"{BASE_APP_URL}?{q}"
+
 def run():
     try:
         pg_call("deleteWebhook", {"drop_pending_updates": False})
-        pg_call("setChatMenuButton", {"menu_button": {"type": "web_app", "text": "Start App", "web_app": {"url": BASE_APP_URL + "?v=8"}}})
+        pg_call("setChatMenuButton", {"menu_button": {"type": "web_app", "text": "Start App", "web_app": {"url": BASE_APP_URL + "?v=10" + "?v=10"}}})
         me = pg_call("getMe").get("result", {})
         print(f"Бот @{me.get('username')} запущен! Админ: @anonim (100 команд)", flush=True)
     except Exception:
