@@ -3,227 +3,508 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Crypto Mining Simulator</title>
-<script src="https://telegram.orgjs/telegram-web-app.js"></script>
+<title>Maining Miner</title>
+<script src="https://telegram.org"></script>
 <style>
   :root {
-    --bg: #070b0a;
-    --card: rgba(16, 26, 23, 0.78);
-    --border: rgba(52, 211, 153, 0.22);
-    --accent: #10b981;
-    --accent-glow: rgba(16, 185, 129, 0.35);
-    --gold: #fbbf24;
-    --text: #ecfdf5;
-    --muted: #94a3b8;
+    --bg: #0c101d;
+    --card: #151b2e;
+    --card2: #1c243d;
+    --blue: #1d8cf8;
+    --blue-grad: linear-gradient(135deg, #2596ff, #1565d8);
+    --purple: #8b5cf6;
+    --text: #ffffff;
+    --muted: #8b96b0;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  html { scroll-behavior: smooth; }
-  body {
-    background: radial-gradient(circle at 20% 0%, #0d2b22 0%, var(--bg) 55%), var(--bg);
-    color: var(--text);
-    min-height: 100vh;
-    padding: 18px 16px 96px;
-    overflow-x: hidden;
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  html, body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; scroll-behavior: smooth; }
+  body { padding: 14px 14px 92px; }
+
+  /* Экран загрузки с вращающейся фиолетовой турбиной */
+  #splash {
+    position: fixed; inset: 0; background: #0f1322; z-index: 999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.65s ease, visibility 0.65s ease;
   }
-  .reveal {
-    opacity: 0;
-    transform: translateY(34px) scale(0.97);
-    transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1), transform 1.05s cubic-bezier(0.22, 1, 0.36, 1);
-    will-change: opacity, transform;
+  #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .splash-title { font-size: 26px; font-weight: 800; margin-top: 22px; letter-spacing: 0.4px; }
+
+  /* 3D фиолетовая турбина */
+  .turbine-wrap {
+    position: relative; width: 224px; height: 224px; margin: 14px auto 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #2a1859 0%, #121629 72%);
+    box-shadow: 0 0 42px rgba(139, 92, 246, 0.35), inset 0 0 18px rgba(0,0,0,0.85);
+    display: flex; align-items: center; justify-content: center;
   }
-  .reveal.visible { opacity: 1; transform: translateY(0) scale(1); }
-  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
-  .badge { background: rgba(16, 185, 129, 0.14); border: 1px solid var(--border); padding: 6px 12px; border-radius: 999px; font-size: 12px; color: var(--accent); font-weight: 600; }
-  .card { background: var(--card); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 22px; padding: 18px; margin-bottom: 16px; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45); }
-  .bal-label { font-size: 13px; color: var(--muted); }
-  .bal-val { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; background: linear-gradient(90deg, #fff, #6ee7b7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin: 4px 0 10px; }
-  .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-  .stat-box { background: rgba(7, 14, 12, 0.65); border: 1px solid rgba(255,255,255,0.06); border-radius: 14px; padding: 12px; }
-  .stat-box span { display: block; font-size: 11px; color: var(--muted); }
-  .stat-box strong { font-size: 16px; color: var(--gold); margin-top: 2px; display: block; }
-  .btn-main { width: 100%; padding: 15px; border: none; border-radius: 16px; background: linear-gradient(135deg, #10b981, #059669); color: #032219; font-weight: 800; font-size: 15px; box-shadow: 0 8px 24px var(--accent-glow); cursor: pointer; transition: transform 0.25s ease; margin-top: 14px; }
-  .btn-main:active { transform: scale(0.97); }
-  .sec-title { font-size: 17px; font-weight: 700; margin: 22px 0 12px; display: flex; align-items: center; gap: 8px; }
-  .item { display: flex; align-items: center; justify-content: space-between; background: rgba(10, 18, 16, 0.72); border: 1px solid rgba(255,255,255,0.07); border-radius: 16px; padding: 14px; margin-bottom: 10px; transition: border-color 0.35s ease, transform 0.35s ease; }
-  .item:hover { border-color: var(--accent); transform: translateY(-2px); }
-  .item-info h4 { font-size: 14px; font-weight: 700; }
-  .item-info p { font-size: 12px; color: var(--muted); margin-top: 3px; }
-  .btn-buy { background: rgba(16, 185, 129, 0.16); border: 1px solid var(--accent); color: #6ee7b7; font-weight: 700; font-size: 12px; padding: 9px 13px; border-radius: 12px; cursor: pointer; white-space: nowrap; }
-  .btn-buy:active { background: var(--accent); color: #042219; }
-  .coin-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
-  .coin-tab { padding: 9px 4px; border-radius: 12px; text-align: center; background: rgba(255,255,255,0.04); border: 1px solid transparent; font-size: 12px; font-weight: 700; cursor: pointer; color: var(--muted); transition: all 0.3s ease; }
-  .coin-tab.active { border-color: var(--accent); color: var(--text); background: rgba(16,185,129,0.16); }
-  .nav-bar { position: fixed; bottom: 14px; left: 16px; right: 16px; background: rgba(10, 18, 16, 0.9); backdrop-filter: blur(18px); border: 1px solid var(--border); border-radius: 20px; display: flex; justify-content: space-around; padding: 10px 6px; z-index: 50; }
-  .nav-bar a { color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 12px; }
-  .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%) translateY(-80px); background: #10b981; color: #042219; font-weight: 700; font-size: 13px; padding: 10px 18px; border-radius: 999px; z-index: 99; transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
-  .toast.show { transform: translateX(-50%) translateY(0); }
+  .turbine-svg {
+    width: 210px; height: 210px;
+    animation: spinTurbine var(--spin-dur, 24s) linear infinite;
+    will-change: transform;
+  }
+  @keyframes spinTurbine { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* Карточки баланса сверху */
+  .bal-card {
+    background: var(--card); border-radius: 16px; padding: 12px 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.04);
+  }
+  .bal-left { display: flex; align-items: center; gap: 12px; }
+  .coin-ico {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 16px;
+  }
+  .ico-gram { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; }
+  .ico-usdt { background: linear-gradient(135deg, #34d399, #059669); color: #fff; }
+  .bal-lbl { font-size: 12px; color: var(--muted); }
+  .bal-num { font-size: 17px; font-weight: 800; margin-top: 2px; }
+  .wallet-badge {
+    width: 36px; height: 36px; border-radius: 10px;
+    background: rgba(37, 150, 255, 0.16); color: #38bdf8;
+    display: flex; align-items: center; justify-content: center; font-size: 16px;
+  }
+
+  /* Счётчик добычи и 2 кнопки */
+  .live-counter { text-align: center; font-size: 30px; font-weight: 800; letter-spacing: 0.3px; margin: 8px 0 4px; font-variant-numeric: tabular-nums; }
+  .speed-line { text-align: center; font-size: 14px; color: #cbd5e1; font-weight: 600; margin-bottom: 16px; }
+  .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-blue {
+    background: var(--blue-grad); color: #fff; border: none; border-radius: 13px;
+    padding: 13px 10px; font-size: 15px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    cursor: pointer; transition: transform 0.18s ease;
+  }
+  .btn-blue:active { transform: scale(0.96); }
+
+  /* Вкладки и плавная анимация появления */
+  .tab-view { display: none; opacity: 0; transform: translateY(16px); transition: opacity 0.55s ease, transform 0.55s ease; }
+  .tab-view.active { display: block; opacity: 1; transform: translateY(0); }
+
+  /* Модальные окна с размытием фона */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(8, 11, 20, 0.72);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 380px; text-align: center;
+    animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes popIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+  .modal-box h3 { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
+  .modal-box p { font-size: 14px; color: var(--muted); line-height: 1.45; margin-bottom: 14px; }
+  .btn-dark {
+    width: 100%; background: #1e263d; color: #fff; border: none; border-radius: 13px;
+    padding: 13px; font-size: 15px; font-weight: 700; margin-top: 10px; cursor: pointer;
+  }
+
+  /* Верхний тост-уведомление */
+  #toast {
+    position: fixed; top: 14px; left: 14px; right: 14px;
+    background: #1b233a; border: 1px solid rgba(255,255,255,0.08);
+    color: #fff; padding: 12px 16px; border-radius: 14px;
+    font-size: 14px; font-weight: 600; z-index: 500;
+    display: flex; align-items: center; gap: 10px;
+    transform: translateY(-110px); transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #toast.show { transform: translateY(0); }
+
+  /* Нижняя навигация на 5 вкладок */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: #111625; border-top: 1px solid rgba(255,255,255,0.06);
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    padding: 8px 4px 12px; z-index: 150;
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--muted);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .nav-btn.active { color: #38bdf8; }
+  .nav-btn span.ico { font-size: 19px; }
 </style>
 </head>
 <body>
-<div id="toast" class="toast">Собрано!</div>
 
-<div class="header reveal">
-  <div>
-    <div style="font-size:12px;color:var(--muted)">Крипто-Империя</div>
-    <div id="uname" style="font-size:18px;font-weight:800">Майнер</div>
+<div id="splash">
+  <svg class="turbine-svg" style="--spin-dur: 2.2s; width:170px; height:170px;" viewBox="0 0 200 200">
+    <defs>
+      <linearGradient id="bladeG" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#c084fc"/><stop offset="50%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#3b0764"/>
+      </linearGradient>
+    </defs>
+    <circle cx="100" cy="100" r="94" fill="#13172a" stroke="#6d28d9" stroke-width="5"/>
+    <g fill="url(#bladeG)">
+      <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(0 100 100)"/>
+      <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(40 100 100)"/>
+      <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(80 100 100)"/>
+      <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(120 100 100)"/>
+      <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(160 100 100)"/>
+      <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(200 100 100)"/>
+      <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(240 100 100)"/>
+      <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(280 100 100)"/>
+      <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(320 100 100)"/>
+    </g>
+    <circle cx="100" cy="100" r="26" fill="#2e1065" stroke="#a855f7" stroke-width="3"/>
+    <polygon points="90,93 110,93 100,111" fill="none" stroke="#e9d5ff" stroke-width="2.5"/>
+  </svg>
+  <div class="splash-title">Loading...</div>
+</div>
+
+<div id="toast"><span id="toast-ico">❌</span><span id="toast-txt">Уведомление</span></div>
+<!-- ВКЛАДКА 1: ГЛАВНАЯ -->
+<div id="tab-home" class="tab-view active">
+  <div class="bal-card">
+    <div class="bal-left">
+      <div class="coin-ico ico-gram">💎</div>
+      <div><div class="bal-lbl">Баланс</div><div class="bal-num" id="gram-bal-1">0.0000 GRAM (~$0.00)</div></div>
+    </div>
+    <div class="wallet-badge">💳</div>
   </div>
-  <div class="badge" id="hr-badge">⚡ 15 MH/s</div>
-</div>
-
-<div id="sec-farm" class="card reveal">
-  <div class="bal-label">Общий баланс капитала</div>
-  <div class="bal-val" id="bal-usd">150.00 $</div>
-  <div class="stats-row">
-    <div class="stat-box"><span>Накоплено в буфере</span><strong id="pend-val">0.000000 TON</strong></div>
-    <div class="stat-box"><span>Активный курс</span><strong id="rate-val">6.80 $</strong></div>
+  <div class="bal-card">
+    <div class="bal-left">
+      <div class="coin-ico ico-usdt">₮</div>
+      <div><div class="bal-lbl">Баланс</div><div class="bal-num" id="usdt-bal-1">0.00 USDT</div></div>
+    </div>
+    <div class="wallet-badge">💳</div>
   </div>
-  <div class="coin-tabs" id="coin-tabs"></div>
-  <button class="btn-main" onclick="collectCrypto()">⛏ Собрать и обменять в $</button>
+
+  <div class="turbine-wrap">
+    <svg id="main-turbine" class="turbine-svg" style="--spin-dur: 28s;" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="94" fill="#13172a" stroke="#6d28d9" stroke-width="5"/>
+      <g fill="url(#bladeG)">
+        <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(0 100 100)"/>
+        <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(40 100 100)"/>
+        <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(80 100 100)"/>
+        <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(120 100 100)"/>
+        <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(160 100 100)"/>
+        <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(200 100 100)"/>
+        <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(240 100 100)"/>
+        <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(280 100 100)"/>
+        <path d="M100,100 C95,55 120,20 148,26 C135,55 122,80 100,100 Z" transform="rotate(320 100 100)"/>
+      </g>
+      <circle cx="100" cy="100" r="26" fill="#2e1065" stroke="#a855f7" stroke-width="3"/>
+      <polygon points="90,93 110,93 100,111" fill="none" stroke="#e9d5ff" stroke-width="2.5"/>
+    </svg>
+  </div>
+
+  <div class="live-counter" id="live-gram">0.000000000 GRAM</div>
+  <div class="speed-line" id="speed-lbl">ℹ️ 10 GH/s ⚡</div>
+
+  <div class="action-row">
+    <button class="btn-blue" onclick="openClaimModal()">🪙 Забрать</button>
+    <button class="btn-blue" onclick="openUpgModal()">🚀 Улучшить</button>
+  </div>
 </div>
-<div id="sec-shop" class="sec-title reveal">🖥 Процессоры и видеокарты</div>
-<div id="rig-list"></div>
 
-<div id="sec-upg" class="sec-title reveal">⚡ Улучшения и разгон</div>
-<div id="upg-list"></div>
-
-<div class="nav-bar">
-  <a href="#sec-farm" onclick="smoothTo(event, 'sec-farm')">⛏ Ферма</a>
-  <a href="#sec-shop" onclick="smoothTo(event, 'sec-shop')">🖥 Железо</a>
-  <a href="#sec-upg" onclick="smoothTo(event, 'sec-upg')">⚡ Разгон</a>
+<!-- ВКЛАДКА 2: КОШЕЛЕК -->
+<div id="tab-wallet" class="tab-view">
+  <div class="bal-card">
+    <div class="bal-left"><div class="coin-ico ico-gram">💎</div><div><div class="bal-lbl">Баланс</div><div class="bal-num" id="gram-bal-2">0.0000 GRAM (~$0.00)</div></div></div>
+    <div class="wallet-badge">💳</div>
+  </div>
+  <div class="bal-card">
+    <div class="bal-left"><div class="coin-ico ico-usdt">₮</div><div><div class="bal-lbl">Баланс</div><div class="bal-num" id="usdt-bal-2">0.00 USDT</div></div></div>
+    <div class="wallet-badge">💳</div>
+  </div>
+  <button class="btn-blue" style="width:100%;margin-bottom:18px;" onclick="openUpgModal()">🚀 Улучшить мощность</button>
+  <h3 style="font-size:18px;font-weight:800;margin-bottom:10px;">История транзакций</h3>
+  <div style="background:var(--card);border-radius:14px;padding:12px;">
+    <div style="display:grid;grid-template-columns:1.3fr 1fr 1.2fr 0.6fr;font-size:12px;color:var(--muted);padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.06);">
+      <span>Дата</span><span>Сумма</span><span>Тип</span><span>Статус</span>
+    </div>
+    <div id="tx-list" style="font-size:12px;"></div>
+  </div>
 </div>
 
+<!-- ВКЛАДКА 3: ДРУЗЬЯ -->
+<div id="tab-friends" class="tab-view">
+  <h2 style="text-align:center;font-size:21px;font-weight:800;margin-top:4px;">Пригласите друзей!</h2>
+  <p style="text-align:center;font-size:13px;color:var(--muted);margin:4px 0 14px;">Вы и ваш друг получите бонусы</p>
+  <div style="background:var(--card);border-radius:16px;padding:14px;margin-bottom:14px;">
+    <div style="font-size:13px;font-weight:700;margin-bottom:8px;">Ваша ссылка</div>
+    <div id="ref-link-box" style="background:#0f1424;padding:11px 12px;border-radius:11px;font-size:13px;color:#cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:10px;">https://t.me</div>
+    <div style="display:grid;grid-template-columns:1fr 48px;gap:8px;">
+      <button class="btn-blue" onclick="copyRefLink()">👥 Пригласить друга</button>
+      <button class="btn-blue" onclick="copyRefLink()">📋</button>
+    </div>
+  </div>
+  <h3 style="font-size:17px;font-weight:800;margin-bottom:10px;">Награды за приглашение</h3>
+  <div class="bal-card"><div><div class="bal-lbl">Level 1</div><div class="bal-num">0.5 USDT + 15 GH/s ⚡</div></div><span style="font-size:22px;">💎</span></div>
+  <div class="bal-card"><div><div class="bal-lbl">Level 2</div><div class="bal-num">0.2 USDT + 7 GH/s ⚡</div></div><span style="font-size:22px;">💎</span></div>
+  <div class="bal-card"><div><div class="bal-lbl">Level 3</div><div class="bal-num">0.05 USDT + 3 GH/s ⚡</div></div><span style="font-size:22px;">💎</span></div>
+</div>
+
+<!-- ВКЛАДКА 4: МИССИИ -->
+<div id="tab-missions" class="tab-view">
+  <h2 style="text-align:center;font-size:21px;font-weight:800;">Новые задания</h2>
+  <p style="text-align:center;font-size:13px;color:var(--muted);margin:4px 0 14px;">Выполняйте задания и зарабатывайте больше</p>
+  <div id="mission-list"></div>
+</div>
+
+<!-- ВКЛАДКА 5: ЕЩЕ -->
+<div id="tab-more" class="tab-view">
+  <div class="bal-card">
+    <div class="bal-left">
+      <div class="coin-ico ico-gram" id="avatar-letter">М</div>
+      <div><div class="bal-lbl">Аккаунт PearGram</div><div class="bal-num" id="profile-name">Привет, Майнер</div></div>
+    </div>
+  </div>
+  <div class="bal-card" onclick="copyUserId()" style="cursor:pointer;">
+    <div class="bal-left"><span>#️⃣</span><div class="bal-num" style="font-size:15px;">Мой ID</div></div>
+    <div style="color:var(--muted);font-size:14px;" id="profile-id">0 📋</div>
+  </div>
+  <div class="bal-card">
+    <div class="bal-left"><span>🌐</span><div class="bal-num" style="font-size:15px;">Язык</div></div>
+    <div style="color:var(--muted);font-size:14px;">Русский</div>
+  </div>
+  <div class="bal-card" onclick="switchTab('friends')" style="cursor:pointer;">
+    <div class="bal-left"><span>👥</span><div class="bal-num" style="font-size:15px;">Пригласить друзей</div></div>
+    <span style="color:var(--muted);">›</span>
+  </div>
+  <div class="bal-card">
+    <div class="bal-left"><span>🏆</span><div class="bal-num" style="font-size:15px;">Сервер Supabase: Подключён</div></div>
+    <span style="color:#34d399;font-size:12px;font-weight:700;">ONLINE</span>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: ЗАБРАТЬ GRAM -->
+<div id="claim-modal" class="modal-bg">
+  <div class="modal-box">
+    <h3>Забрать GRAM на баланс кошелька</h3>
+    <p>После того, как вы заберете майненные GRAM, они будут списаны с вашего баланса майнинга и зачислены на ваш баланс кошелька.</p>
+    <div style="font-weight:800;font-size:16px;margin-bottom:16px;">Минимальная сумма для сбора<br>0.015 GRAM</div>
+    <button class="btn-blue" style="width:100%;" onclick="confirmClaim()">Забрать</button>
+    <button class="btn-dark" onclick="closeModals()">Передумал</button>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: УЛУЧШЕНИЯ ОТ 0.5 GRAM -->
+<div id="upg-modal" class="modal-bg">
+  <div class="modal-box" style="max-height:82vh;overflow-y:auto;">
+    <h3>🚀 Улучшить мощность турбины</h3>
+    <p>Каждое улучшение навсегда увеличивает GH/s и разгоняет вращение турбины</p>
+    <div id="upg-items" style="text-align:left;"></div>
+    <button class="btn-dark" onclick="closeModals()">Закрыть</button>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <button class="nav-btn" data-tab="wallet" onclick="switchTab('wallet')"><span class="ico">💳</span><span>Кошелек</span></button>
+  <button class="nav-btn" data-tab="friends" onclick="switchTab('friends')"><span class="ico">👥</span><span>Друзья</span></button>
+  <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">🌀</span><span>Главная</span></button>
+  <button class="nav-btn" data-tab="missions" onclick="switchTab('missions')"><span class="ico">🎯</span><span>Миссии</span></button>
+  <button class="nav-btn" data-tab="more" onclick="switchTab('more')"><span class="ico">•••</span><span>Еще</span></button>
+</nav>
 <script>
+const SB_URL = "https://supabase.co";
+const SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhtbWpic2d1ZWpicml5bWRvc3hpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzU3MTk3ODcsImV4cCI6MjA5MTI5NTc4N30.D23rA1t0bX_n-bX3y7F8A4qP1L_0kM_3W7zR5xY8wQc";
+
+const params = new URLSearchParams(window.location.search);
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.expand(); tg.ready(); }
-const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || { id: 1780243353, first_name: "Майнер" };
-document.getElementById("uname").textContent = u.first_name || "Майнер";
+const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {};
 
-const RIGS = [
-  { id: 1, name: "Intel Celeron G5900", hash: 15, price: 120, emoji: "🖥" },
-  { id: 2, name: "AMD Ryzen 5 5600X", hash: 55, price: 450, emoji: "⚙️" },
-  { id: 3, name: "Intel Core i9-14900K", hash: 160, price: 1400, emoji: "🔥" },
-  { id: 4, name: "NVIDIA RTX 3080 Ti", hash: 480, price: 4200, emoji: "🎮" },
-  { id: 5, name: "NVIDIA RTX 4090 OC", hash: 1350, price: 11500, emoji: "💎" },
-  { id: 6, name: "ASIC Antminer S21 Pro", hash: 4200, price: 34000, emoji: "🏭" },
-  { id: 7, name: "Квантовый Крипто-Кластер", hash: 15000, price: 110000, emoji: "🚀" }
-];
-const UPGS = [
-  { key: "cool", name: "Водяное охлаждение", price: 250, mult: 1.65, desc: "+15% к скорости добычи", emoji: "❄️" },
-  { key: "psu", name: "Блок питания Platinum", price: 400, mult: 1.75, desc: "+20% к эффективности", emoji: "⚡" },
-  { key: "oc", name: "Разгон ядра и памяти", price: 700, mult: 1.85, desc: "+25% к хешрейту", emoji: "🚀" },
-  { key: "ai", name: "ИИ-трейдер биржи", price: 1500, mult: 2.0, desc: "+10% к курсу продажи", emoji: "🤖" }
-];
-const COINS = {
-  BTC: { base: 65000, rate: 0.000018, emoji: "₿" },
-  ETH: { base: 3400, rate: 0.00035, emoji: "Ξ" },
-  TON: { base: 6.8, rate: 0.18, emoji: "💎" },
-  DOGE: { base: 0.32, rate: 3.8, emoji: "🐕" }
+const USER = {
+  id: Number(params.get("uid") || tgUser.id || 1780243353),
+  first_name: params.get("name") || tgUser.first_name || "Майнер",
+  username: (params.get("uname") || tgUser.username || "").replace(/^@/, "")
 };
 
-let state = JSON.parse(localStorage.getItem("mining_v1_" + u.id) || "null") || {
-  balance: 150, coin: "TON", pending: 0, rigs: { 1: 1 }, upgs: { cool: 0, psu: 0, oc: 0, ai: 0 }
+const GRAM_PRICE = 0.72;
+const UPGRADES_CATALOG = [
+  { id: 1, name: "Базовый кулер v1", gh: 15, cost: 0.5 },
+  { id: 2, name: "Медный радиатор", gh: 35, cost: 0.7 },
+  { id: 3, name: "Турбина Neo-Fan", gh: 80, cost: 1.4 },
+  { id: 4, name: "Крио-охлаждение", gh: 200, cost: 3.2 },
+  { id: 5, name: "Чип TON-ASIC X1", gh: 550, cost: 8.5 },
+  { id: 6, name: "Квантовый ротор", gh: 1600, cost: 22.0 }
+];
+
+const MISSIONS_CATALOG = [
+  { id: "welcome", title: "Приветственный бонус", rewardUsdt: 5.0, rewardGh: 0, ico: "🦆" },
+  { id: "sub_forum", title: "Открыть Форум PearGram", rewardUsdt: 0.5, rewardGh: 10, ico: "🌐" },
+  { id: "first_upg", title: "Улучшить мощность майнинга", rewardUsdt: 1.0, rewardGh: 25, ico: "⚡" },
+  { id: "share_ref", title: "Скопировать реферальную ссылку", rewardUsdt: 0.25, rewardGh: 5, ico: "🔗" }
+];
+
+let state = JSON.parse(localStorage.getItem("tonero_state_" + USER.id) || "null") || {
+  gram: 0.0,
+  usdt: 0.0,
+  ghs: 10,
+  mined: 0.0,
+  upgs: {},
+  doneMissions: {},
+  txs: []
 };
 
-function saveState() { localStorage.setItem("mining_v1_" + u.id, JSON.stringify(state)); }
-function showToast(msg) {
-  const t = document.getElementById("toast");
-  t.textContent = msg; t.classList.add("show");
-  setTimeout(() => t.classList.remove("show"), 2400);
-}
-function getHash() {
-  let h = 10;
-  RIGS.forEach(r => h += (state.rigs[r.id] || 0) * r.hash);
-  const m = 1 + (state.upgs.cool||0)*0.15 + (state.upgs.psu||0)*0.20 + (state.upgs.oc||0)*0.25;
-  return Math.round(h * m);
-}
-function getPrice(sym) {
-  const w = 1 + 0.15 * Math.sin(Date.now() / 60000 + sym.length);
-  const ai = 1 + (state.upgs.ai || 0) * 0.10;
-  return +(COINS[sym].base * w * ai).toFixed(COINS[sym].base < 10 ? 4 : 2);
+function showToast(ico, txt) {
+  const el = document.getElementById("toast");
+  document.getElementById("toast-ico").textContent = ico;
+  document.getElementById("toast-txt").textContent = txt;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2600);
 }
 
-function renderAll() {
-  const hr = getHash();
-  document.getElementById("hr-badge").textContent = `⚡ ${hr} MH/s`;
-  document.getElementById("bal-usd").textContent = `${state.balance.toFixed(2)} $`;
-  document.getElementById("pend-val").textContent = `${state.pending.toFixed(6)} ${state.coin}`;
-  document.getElementById("rate-val").textContent = `${getPrice(state.coin)} $`;
+function addTx(sumStr, typeStr) {
+  const d = new Date();
+  const dt = `${d.toLocaleTimeString("ru-RU")} ${d.toLocaleDateString("ru-RU")}`;
+  state.txs.unshift({ date: dt, sum: sumStr, type: typeStr });
+  if (state.txs.length > 25) state.txs.pop();
+}
 
-  document.getElementById("coin-tabs").innerHTML = Object.keys(COINS).map(s =>
-    `<div class="coin-tab ${state.coin===s?'active':''}" onclick="setCoin('${s}')">${COINS[s].emoji} ${s}</div>`
-  ).join("");
+function saveAll() {
+  localStorage.setItem("tonero_state_" + USER.id, JSON.stringify(state));
+  fetch(SB_URL, {
+    method: "POST",
+    headers: {
+      "apikey": SB_ANON,
+      "Authorization": "Bearer " + SB_ANON,
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates"
+    },
+    body: JSON.stringify({
+      user_id: USER.id,
+      username: USER.username,
+      first_name: USER.first_name,
+      balance: +state.gram.toFixed(4),
+      hashrate: state.ghs,
+      player_data: state
+    })
+  }).catch(() => {});
+}
 
-  document.getElementById("rig-list").innerHTML = RIGS.map(r => {
-    const owned = state.rigs[r.id] || 0;
-    const cost = Math.round(r.price * Math.pow(1.25, owned));
-    return `<div class="item reveal visible">
-      <div class="item-info"><h4>${r.emoji} ${r.name} (${owned})</h4><p>+${r.hash} MH/s к ферме</p></div>
-      <button class="btn-buy" onclick="buyRig(${r.id}, ${cost})">${cost} $</button>
+function updateUI() {
+  const usdEq = (state.gram * GRAM_PRICE).toFixed(2);
+  const gText = `${state.gram.toFixed(4)} GRAM (~$${usdEq})`;
+  const uText = `${state.usdt.toFixed(2)} USDT`;
+  document.getElementById("gram-bal-1").textContent = gText;
+  document.getElementById("gram-bal-2").textContent = gText;
+  document.getElementById("usdt-bal-1").textContent = uText;
+  document.getElementById("usdt-bal-2").textContent = uText;
+  document.getElementById("live-gram").textContent = `${state.mined.toFixed(9)} GRAM`;
+  document.getElementById("speed-lbl").textContent = `ℹ️ ${state.ghs} GH/s ⚡`;
+
+  // Без улучшений крутится очень медленно (28 сек/оборот), с ростом GH/s ускоряется!
+  const spinSec = Math.max(1.4, 28 / (1 + (state.ghs - 10) / 35));
+  document.getElementById("main-turbine").style.setProperty("--spin-dur", spinSec.toFixed(2) + "s");
+
+  document.getElementById("profile-name").textContent = `Привет, ${USER.first_name}`;
+  document.getElementById("profile-id").textContent = `${USER.id} 📋`;
+  document.getElementById("avatar-letter").textContent = (USER.first_name[0] || "М").toUpperCase();
+  document.getElementById("ref-link-box").textContent = `https://t.me{USER.id}`;
+
+  const txEl = document.getElementById("tx-list");
+  txEl.innerHTML = state.txs.length ? state.txs.map(t =>
+    `<div style="display:grid;grid-template-columns:1.3fr 1fr 1.2fr 0.6fr;padding:9px 0;border-bottom:1px solid rgba(255,255,255,0.04);align-items:center;">
+      <span style="color:var(--muted);font-size:11px;">${t.date}</span>
+      <span style="font-weight:700;">${t.sum}</span>
+      <span>${t.type}</span>
+      <span style="color:#34d399;">✅</span>
+    </div>`
+  ).join("") : `<div style="padding:14px 0;text-align:center;color:var(--muted);">Транзакций пока нет</div>`;
+
+  document.getElementById("mission-list").innerHTML = MISSIONS_CATALOG.map(m => {
+    const done = !!state.doneMissions[m.id];
+    return `<div class="bal-card">
+      <div class="bal-left">
+        <div class="coin-ico ico-gram">${m.ico}</div>
+        <div><div class="bal-num" style="font-size:14px;">${m.title}</div>
+        <div class="bal-lbl">💎 ${m.rewardUsdt} USDT ${m.rewardGh ? `• ⚡ ${m.rewardGh} GH/s` : ""}</div></div>
+      </div>
+      <button class="btn-blue" style="padding:8px 14px;font-size:13px;${done ? 'background:#1e263d;color:#34d399;' : ''}" onclick="claimMission('${m.id}')">${done ? '✅' : 'Start'}</button>
     </div>`;
   }).join("");
+}
 
-  document.getElementById("upg-list").innerHTML = UPGS.map(ug => {
-    const lvl = state.upgs[ug.key] || 0;
-    const cost = Math.round(ug.price * Math.pow(ug.mult, lvl));
-    return `<div class="item reveal visible">
-      <div class="item-info"><h4>${ug.emoji} ${ug.name} (Ур. ${lvl})</h4><p>${ug.desc}</p></div>
-      <button class="btn-buy" onclick="buyUpg('${ug.key}', ${cost})">${cost} $</button>
+function openClaimModal() { document.getElementById("claim-modal").classList.add("open"); }
+function openUpgModal() {
+  document.getElementById("upg-items").innerHTML = UPGRADES_CATALOG.map(u => {
+    const lvl = state.upgs[u.id] || 0;
+    const price = +(u.cost * Math.pow(1.35, lvl)).toFixed(2);
+    return `<div class="bal-card">
+      <div><div style="font-weight:800;font-size:14px;">${u.name} (Ур. ${lvl})</div>
+      <div class="bal-lbl">+${u.gh} GH/s ⚡ • Цена: ${price} GRAM</div></div>
+      <button class="btn-blue" style="padding:8px 12px;font-size:13px;" onclick="buyUpgrade(${u.id}, ${price})">${price} GRAM</button>
     </div>`;
   }).join("");
+  document.getElementById("upg-modal").classList.add("open");
+}
+function closeModals() {
+  document.getElementById("claim-modal").classList.remove("open");
+  document.getElementById("upg-modal").classList.remove("open");
 }
 
-function setCoin(s) { state.coin = s; state.pending = 0; saveState(); renderAll(); }
-function collectCrypto() {
-  if (state.pending <= 0) return showToast("⏳ Подожди пару секунд для добычи");
-  const usd = +(state.pending * getPrice(state.coin)).toFixed(2);
-  state.balance = +(state.balance + Math.max(0.05, usd)).toFixed(2);
-  state.pending = 0; saveState(); renderAll();
-  showToast(`💰 Собрано и продано за +${Math.max(0.05, usd)} $!`);
-}
-function buyRig(id, cost) {
-  if (state.balance < cost) return showToast("💵 Не хватает $ на покупку");
-  state.balance = +(state.balance - cost).toFixed(2);
-  state.rigs[id] = (state.rigs[id] || 0) + 1;
-  saveState(); renderAll(); showToast("🖥 Новое железо установлено!");
-}
-function buyUpg(key, cost) {
-  if (state.balance < cost) return showToast("💵 Не хватает $ на улучшение");
-  state.balance = +(state.balance - cost).toFixed(2);
-  state.upgs[key] = (state.upgs[key] || 0) + 1;
-  saveState(); renderAll(); showToast("⚡ Улучшение активировано!");
-}
-
-function smoothTo(e, id) {
-  e.preventDefault();
-  const target = document.getElementById(id);
-  if (!target) return;
-  const startY = window.scrollY;
-  const endY = target.getBoundingClientRect().top + startY - 14;
-  const duration = 950;
-  let startTime = null;
-  function step(ts) {
-    if (!startTime) startTime = ts;
-    const p = Math.min(1, (ts - startTime) / duration);
-    const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-    window.scrollTo(0, startY + (endY - startY) * ease);
-    if (p < 1) requestAnimationFrame(step);
+function confirmClaim() {
+  if (state.mined < 0.015) {
+    closeModals();
+    return showToast("❌", "Сумма для получения слишком мала");
   }
-  requestAnimationFrame(step);
+  const got = +state.mined.toFixed(6);
+  state.gram = +(state.gram + got).toFixed(6);
+  state.mined = 0;
+  addTx(`${got.toFixed(4)} GRAM`, "Майнинг");
+  saveAll(); updateUI(); closeModals();
+  showToast("✅", `Получено +${got.toFixed(4)} GRAM!`);
 }
 
-const obs = new IntersectionObserver(entries => {
-  entries.forEach(en => { if (en.isIntersecting) en.target.classList.add("visible"); });
-}, { threshold: 0.08 });
-document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
+function buyUpgrade(id, price) {
+  if (state.gram < price) {
+    return showToast("❌", `Не хватает GRAM (нужно ${price} GRAM)`);
+  }
+  const item = UPGRADES_CATALOG.find(x => x.id === id);
+  state.gram = +(state.gram - price).toFixed(6);
+  state.ghs += item.gh;
+  state.upgs[id] = (state.upgs[id] || 0) + 1;
+  addTx(`-${price} GRAM`, item.name);
+  saveAll(); updateUI(); openUpgModal();
+  showToast("🚀", `Мощность увеличена на +${item.gh} GH/s!`);
+}
+
+function claimMission(mid) {
+  if (state.doneMissions[mid]) return;
+  const m = MISSIONS_CATALOG.find(x => x.id === mid);
+  if (!m) return;
+  if (mid === "first_upg" && Object.keys(state.upgs).length === 0) {
+    return showToast("❌", "Сначала купите хотя бы 1 улучшение!");
+  }
+  state.doneMissions[mid] = true;
+  state.usdt = +(state.usdt + m.rewardUsdt).toFixed(2);
+  state.ghs += m.rewardGh;
+  addTx(`${m.rewardUsdt} USDT`, "Бонус");
+  saveAll(); updateUI();
+  showToast("✅", `Награда +${m.rewardUsdt} USDT получена!`);
+}
+
+function copyRefLink() {
+  navigator.clipboard && navigator.clipboard.writeText(`https://t.me{USER.id}`).catch(() => {});
+  showToast("✅", "Успешно скопировано!");
+}
+function copyUserId() {
+  navigator.clipboard && navigator.clipboard.writeText(String(USER.id)).catch(() => {});
+  showToast("✅", `ID ${USER.id} скопирован!`);
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+  document.getElementById("tab-" + name).classList.add("active");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
 setInterval(() => {
-  const hr = getHash();
-  state.pending += (hr / 10) * (COINS[state.coin].rate / 360);
-  document.getElementById("pend-val").textContent = `${state.pending.toFixed(6)} ${state.coin}`;
-  document.getElementById("rate-val").textContent = `${getPrice(state.coin)} $`;
-}, 1000);
+  // Реалистичный тик добычи GRAM каждые 100мс
+  state.mined += (state.ghs / 10) * 0.0000018;
+  document.getElementById("live-gram").textContent = `${state.mined.toFixed(9)} GRAM`;
+}, 100);
 
-renderAll();
+setTimeout(() => { document.getElementById("splash").classList.add("hide"); }, 1300);
+updateUI();
+saveAll();
 </script>
 </body>
 </html>
