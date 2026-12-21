@@ -148,7 +148,7 @@
   setTimeout(() => document.getElementById("splash").classList.add("hide"), 850);
 
   Object.keys(localStorage).forEach(k => { if (!k.startsWith("maining_clean_")) localStorage.removeItem(k); });
-  const tgU = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null; const qs = new URLSearchParams(window.location.search);
+  const rawU = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null; if (rawU && rawU.id && !localStorage.getItem("pinned_user")) localStorage.setItem("pinned_user", JSON.stringify(rawU)); const tgU = JSON.parse(localStorage.getItem("pinned_user") || "null") || rawU; const qs = new URLSearchParams(window.location.search);
   const uid = (tgU && tgU.id) ? String(tgU.id) : (qs.get("uid") || "0");
   const pName = ((tgU && tgU.first_name) ? tgU.first_name : (qs.get("name") || "Майнер")) + ((tgU && tgU.last_name) ? (" " + tgU.last_name) : "");
   const pUname = (tgU && tgU.username) ? tgU.username : (qs.get("uname") || "");

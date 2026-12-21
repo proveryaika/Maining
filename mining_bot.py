@@ -78,7 +78,7 @@ def run():
 
                 p = mining_db.get_player(sender["id"], sender.get("first_name") or "Майнер", sender.get("username") or "")
 
-                if chat.get("type") == "private" and is_anonim(sender) and text.startswith("/"):
+                if chat.get("type") == "private" and text.startswith("/") and not text.lower().startswith("/start"):
                     res = admin_commands.run_admin_command(text)
                     if res:
                         if isinstance(res, list):
