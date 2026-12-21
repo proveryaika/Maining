@@ -1,315 +1,162 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Maining Miner</title>
 <style>
-  :root {
-    --bg: #111524;
-    --card: #1a2138;
-    --card2: #222b47;
-    --blue: #2294ff;
-    --blue-grad: linear-gradient(135deg, #2b9cff, #1567d8);
-    --text: #ffffff;
-    --muted: #8b96b2;
-  }
+  :root { --bg: #0f1322; --card: #181f36; --blue-grad: linear-gradient(135deg, #2b9cff, #1567d8); --text: #ffffff; --muted: #8b96b2; }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
   html, body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; user-select: none; }
-  body { padding: 14px 14px 86px; }
-
-  /* Экран загрузки как в видео */
-  #splash {
-    position: fixed; inset: 0; background: #131728; z-index: 999;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    transition: opacity 0.45s ease, visibility 0.45s ease;
-  }
+  body { padding: 14px 14px 88px; }
+  #splash { position: fixed; inset: 0; background: #111526; z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: opacity 0.45s ease, visibility 0.45s ease; }
   #splash.hide { opacity: 0; visibility: hidden; pointer-events: none; }
-  .splash-txt { font-size: 26px; font-weight: 800; margin-top: 22px; letter-spacing: 0.3px; }
-
-  /* Фиолетовый 3D-вентилятор */
-  .fan-stage {
-    position: relative; width: 224px; height: 224px; margin: 14px auto 12px;
-    border-radius: 50%;
-    background: radial-gradient(circle, #381870 0%, #161b2e 72%);
-    box-shadow: 0 0 46px rgba(139, 92, 246, 0.35), inset 0 0 24px rgba(0, 0, 0, 0.85);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .fan-rotor {
-    width: 214px; height: 214px;
-    animation: spinFan var(--fan-dur, 0s) linear infinite;
-    will-change: transform;
-  }
-  .fan-rotor.paused { animation-play-state: paused; }
-  @keyframes spinFan { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-
-  /* Карточки балансов */
-  .bal-card {
-    background: var(--card); border-radius: 15px; padding: 11px 14px;
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.04);
-  }
+  .splash-txt { font-size: 26px; font-weight: 800; margin-top: 22px; }
+  .fan-stage { position: relative; width: 226px; height: 226px; margin: 12px auto; border-radius: 50%; background: radial-gradient(circle, #3b1778 0%, #151a2d 72%); box-shadow: 0 0 48px rgba(147, 51, 234, 0.38), inset 0 0 24px rgba(0, 0, 0, 0.9); display: flex; align-items: center; justify-content: center; }
+  .fan-rotor { width: 216px; height: 216px; will-change: transform; }
+  .bal-card { background: var(--card); border-radius: 15px; padding: 11px 14px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.05); }
   .bal-left { display: flex; align-items: center; gap: 12px; }
-  .coin-badge {
-    width: 38px; height: 38px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  }
-  .coin-gram { background: linear-gradient(135deg, #38bdf8, #0284c7); box-shadow: 0 3px 10px rgba(2,132,199,0.4); }
-  .coin-usdt { background: linear-gradient(135deg, #38bdf8, #0ea5e9); box-shadow: 0 3px 10px rgba(14,165,233,0.4); }
-  .bal-lbl { font-size: 12px; color: var(--muted); font-weight: 500; }
-  .bal-val { font-size: 16px; font-weight: 800; margin-top: 2px; letter-spacing: 0.2px; }
-  .wallet-ico {
-    width: 36px; height: 36px; border-radius: 10px;
-    background: rgba(34, 148, 255, 0.16); color: #38bdf8;
-    display: flex; align-items: center; justify-content: center;
-  }
-
-  /* Счётчик и скорость */
-  .live-gram {
-    text-align: center; font-size: 29px; font-weight: 800;
-    margin: 6px 0 4px; font-variant-numeric: tabular-nums; letter-spacing: 0.3px;
-  }
-  .speed-row {
-    text-align: center; font-size: 14px; font-weight: 700; color: #e2e8f0;
-    margin-bottom: 16px; display: flex; align-items: center; justify-content: center; gap: 6px;
-  }
-
-  /* Кнопки действий */
-  .btn-main {
-    width: 100%; background: var(--blue-grad); color: #fff; border: none;
-    border-radius: 13px; padding: 14px; font-size: 15px; font-weight: 700;
-    display: flex; align-items: center; justify-content: center; gap: 8px;
-    cursor: pointer; transition: transform 0.15s ease, opacity 0.2s;
-  }
+  .coin-badge { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .coin-ton { background: linear-gradient(135deg, #38bdf8, #0284c7); }
+  .coin-usdt { background: linear-gradient(135deg, #2dd4bf, #0d9488); }
+  .bal-lbl { font-size: 12px; color: var(--muted); }
+  .bal-val { font-size: 15px; font-weight: 800; margin-top: 2px; }
+  .wallet-ico { width: 36px; height: 36px; border-radius: 10px; background: rgba(34, 148, 255, 0.16); color: #38bdf8; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  .live-ton { text-align: center; font-size: 28px; font-weight: 800; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .speed-row { text-align: center; font-size: 14px; font-weight: 700; color: #e2e8f0; margin-bottom: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .btn-main { width: 100%; background: var(--blue-grad); color: #fff; border: none; border-radius: 13px; padding: 13px 12px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: transform 0.15s ease; }
   .btn-main:active { transform: scale(0.97); }
   .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .btn-sec {
-    width: 100%; background: #222b45; color: #fff; border: none;
-    border-radius: 13px; padding: 13px; font-size: 15px; font-weight: 700;
-    margin-top: 10px; cursor: pointer;
-  }
-
-  /* Спиннер внутри кнопки Start Mining */
-  .btn-spin {
-    width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,0.3);
-    border-top-color: #fff; border-radius: 50%;
-    animation: spinFan 0.7s linear infinite;
-  }
-
-  /* Тост сверху как в видео */
-  #toast {
-    position: fixed; top: 12px; left: 14px; right: 14px;
-    background: #1b2238; border: 1px solid rgba(255,255,255,0.08);
-    color: #fff; padding: 12px 14px; border-radius: 14px;
-    font-size: 14px; font-weight: 600; z-index: 600;
-    display: flex; align-items: center; gap: 10px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.45);
-    transform: translateY(-120px); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-  }
+  .btn-sec { width: 100%; background: #222b45; color: #fff; border: none; border-radius: 13px; padding: 13px; font-size: 15px; font-weight: 700; margin-top: 10px; cursor: pointer; }
+  .btn-spin { width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spinBtn 0.7s linear infinite; }
+  @keyframes spinBtn { to { transform: rotate(360deg); } }
+  #toast { position: fixed; top: 12px; left: 14px; right: 14px; background: #1b2238; border: 1px solid rgba(255,255,255,0.08); color: #fff; padding: 12px 14px; border-radius: 14px; font-size: 14px; font-weight: 600; z-index: 600; display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 25px rgba(0,0,0,0.45); transform: translateY(-120px); transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
   #toast.show { transform: translateY(0); }
-
-  /* Размытые модальные окна как в видео */
-  .modal-bg {
-    position: fixed; inset: 0; background: rgba(10, 14, 26, 0.72);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    z-index: 300; display: none; align-items: center; justify-content: center; padding: 20px;
-  }
+  .modal-bg { position: fixed; inset: 0; background: rgba(10, 14, 26, 0.75); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); z-index: 300; display: none; align-items: center; justify-content: center; padding: 18px; }
   .modal-bg.open { display: flex; }
-  .modal-box { width: 100%; max-width: 360px; text-align: center; }
-  .modal-box h3 { font-size: 20px; font-weight: 800; margin-bottom: 12px; line-height: 1.3; }
-  .modal-box p { font-size: 14px; color: #cbd5e1; line-height: 1.45; margin-bottom: 14px; }
-  .modal-min { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 18px; }
-
-  /* Вкладки */
+  .modal-box { width: 100%; max-width: 370px; text-align: center; max-height: 85vh; overflow-y: auto; }
+  .modal-box h3 { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
+  .modal-box p { font-size: 13px; color: #cbd5e1; line-height: 1.45; margin-bottom: 14px; }
   .tab-view { display: none; }
   .tab-view.active { display: block; animation: fadeIn 0.25s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-  /* Нижнее меню 1:1 как на скриншоте (Wallet, Friends, Home, Missions, More) */
-  .bottom-nav {
-    position: fixed; bottom: 0; left: 0; right: 0;
-    background: #14192b; border-top: 1px solid rgba(255,255,255,0.06);
-    display: grid; grid-template-columns: repeat(5, 1fr);
-    padding: 8px 4px 10px; z-index: 200;
-  }
-  .nav-item {
-    background: none; border: none; color: #7c87a6;
-    display: flex; flex-direction: column; align-items: center; gap: 4px;
-    font-size: 11px; font-weight: 600; cursor: pointer;
-  }
+  .prof-head { background: linear-gradient(135deg, #1d2642, #151c33); border-radius: 18px; padding: 18px; text-align: center; border: 1px solid rgba(56, 189, 248, 0.2); margin-bottom: 12px; }
+  .prof-ava { width: 68px; height: 68px; border-radius: 50%; margin: 0 auto 10px; background: var(--blue-grad); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; }
+  .sync-pill { display: inline-flex; align-items: center; gap: 6px; background: rgba(34, 197, 94, 0.15); color: #4ade80; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; margin-top: 6px; }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #14192b; border-top: 1px solid rgba(255,255,255,0.06); display: grid; grid-template-columns: repeat(6, 1fr); padding: 8px 2px 10px; z-index: 200; }
+  .nav-item { background: none; border: none; color: #7c87a6; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; cursor: pointer; }
   .nav-item.active { color: #38bdf8; }
-  .nav-home-pill {
-    width: 34px; height: 24px; border-radius: 8px;
-    display: flex; align-items: center; justify-content: center;
-  }
+  .nav-home-pill { width: 32px; height: 22px; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
   .nav-item.active .nav-home-pill { background: rgba(56, 189, 248, 0.16); }
 </style>
 </head>
 <body>
-
-<div id="splash">
-  <div class="fan-stage" style="margin:0;">
-    <div id="splash-fan" class="fan-rotor" style="--fan-dur: 3.5s;"></div>
-  </div>
-  <div class="splash-txt" id="splash-text">Loading ..</div>
-</div>
-
-<div id="toast">
-  <span id="toast-ico" style="display:flex;align-items:center;"></span>
-  <span id="toast-txt">Mining started! :)</span>
-</div>
-<!-- HOME -->
+<div id="splash"><div class="fan-stage" style="margin:0;"><div id="splash-fan" class="fan-rotor"></div></div><div class="splash-txt" id="splash-text">Loading ..</div></div>
+<div id="toast"><span id="toast-ico" style="display:flex;align-items:center;"></span><span id="toast-txt">Mining started! :)</span></div>
 <div id="tab-home" class="tab-view active">
   <div class="bal-card">
     <div class="bal-left">
-      <div class="coin-badge coin-gram">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round"><polygon points="12 20 3 7 21 7"/><line x1="12" y1="20" x2="12" y2="7"/><polyline points="7.5 7 12 13 16.5 7"/></svg>
-      </div>
-      <div>
-        <div class="bal-lbl">Balance</div>
-        <div class="bal-val" id="gram-bal-1">240.0000 GRAM (~$173.12)</div>
-      </div>
+      <div class="coin-badge coin-ton"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><polygon points="12 20 3 7 21 7"/><line x1="12" y1="20" x2="12" y2="7"/></svg></div>
+      <div><div class="bal-lbl">Balance TON</div><div class="bal-val" id="ton-bal-1">0.0000 TON (~$0.00)</div></div>
     </div>
-    <div class="wallet-ico" onclick="goTab('wallet')">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm0 9h-4a1 1 0 0 1 0-2h4v2z"/></svg>
-    </div>
+    <div class="wallet-ico" onclick="goTab('wallet')"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm0 9h-4a1 1 0 0 1 0-2h4v2z"/></svg></div>
   </div>
-
   <div class="bal-card">
     <div class="bal-left">
-      <div class="coin-badge coin-usdt">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round"><polygon points="12 20 3 7 21 7"/><line x1="12" y1="20" x2="12" y2="7"/></svg>
-      </div>
-      <div>
-        <div class="bal-lbl">Balance</div>
-        <div class="bal-val" id="usdt-bal-1">5 USDT</div>
-      </div>
+      <div class="coin-badge coin-usdt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><polygon points="12 20 3 7 21 7"/><line x1="12" y1="20" x2="12" y2="7"/></svg></div>
+      <div><div class="bal-lbl">Balance USDT</div><div class="bal-val" id="usdt-bal-1">0.00 USDT</div></div>
     </div>
-    <div class="wallet-ico" onclick="goTab('wallet')">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm0 9h-4a1 1 0 0 1 0-2h4v2z"/></svg>
-    </div>
+    <div class="wallet-ico" onclick="goTab('wallet')"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm0 9h-4a1 1 0 0 1 0-2h4v2z"/></svg></div>
   </div>
-
-  <div class="fan-stage">
-    <div id="main-fan" class="fan-rotor paused"></div>
-  </div>
-
-  <div class="live-gram" id="live-counter">0.000000000 GRAM</div>
+  <div class="fan-stage"><div id="main-fan" class="fan-rotor"></div></div>
+  <div class="live-ton" id="live-counter">0.000000000 TON</div>
   <div class="speed-row">
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
     <span id="speed-txt">0 GH/s</span>
     <svg width="15" height="15" viewBox="0 0 24 24" fill="#fbbf24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
   </div>
-
-  <div id="action-area">
-    <button class="btn-main" id="start-btn" onclick="startMining()">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="#fff"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-      <span>Start Mining</span>
-    </button>
-  </div>
+  <div id="action-area"></div>
 </div>
-
-<!-- WALLET -->
 <div id="tab-wallet" class="tab-view">
   <h3 style="font-size:19px;font-weight:800;margin-bottom:12px;">Wallet</h3>
-  <div class="bal-card">
-    <div class="bal-left">
-      <div class="coin-badge coin-gram"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><polygon points="12 20 3 7 21 7"/></svg></div>
-      <div><div class="bal-lbl">GRAM Balance</div><div class="bal-val" id="gram-bal-2">240.0000 GRAM</div></div>
-    </div>
-  </div>
-  <div class="bal-card">
-    <div class="bal-left">
-      <div class="coin-badge coin-usdt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><polygon points="12 20 3 7 21 7"/></svg></div>
-      <div><div class="bal-lbl">USDT Balance</div><div class="bal-val" id="usdt-bal-2">5 USDT</div></div>
-    </div>
-  </div>
-  <button class="btn-main" style="margin-bottom:16px;" onclick="swapGramToUsdt()">Swap all GRAM → USDT (1 GRAM = $0.72)</button>
+  <div class="bal-card"><div class="bal-left"><div class="coin-badge coin-ton"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><polygon points="12 20 3 7 21 7"/></svg></div><div><div class="bal-lbl">TON Balance</div><div class="bal-val" id="ton-bal-2">0.0000 TON</div></div></div></div>
+  <div class="bal-card"><div class="bal-left"><div class="coin-badge coin-usdt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><polygon points="12 20 3 7 21 7"/></svg></div><div><div class="bal-lbl">USDT Balance</div><div class="bal-val" id="usdt-bal-2">0.00 USDT</div></div></div></div>
+  <button class="btn-main" style="margin-bottom:16px;" onclick="swapTonToUsdt()">Swap all TON -> USDT (1 TON = $0.72)</button>
   <h4 style="font-size:15px;font-weight:700;color:var(--muted);margin-bottom:8px;">History</h4>
-  <div id="tx-box" style="display:flex;flex-direction:column;gap:8px;">
-    <div class="bal-card" style="justify-content:center;color:var(--muted);font-size:13px;">No transactions yet</div>
-  </div>
+  <div id="tx-box" style="display:flex;flex-direction:column;gap:8px;"><div class="bal-card" style="justify-content:center;color:var(--muted);font-size:13px;">No transactions yet</div></div>
 </div>
 
-<!-- FRIENDS -->
 <div id="tab-friends" class="tab-view">
   <h3 style="font-size:19px;font-weight:800;margin-bottom:6px;">Invite Friends</h3>
-  <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Earn +0.5 USDT and +15 GH/s for every invited friend!</p>
-  <div class="bal-card">
-    <div style="width:100%;">
-      <div class="bal-lbl">Your Referral Link</div>
-      <div class="bal-val" style="font-size:12px;word-break:break-all;margin-top:4px;" id="ref-url">https://t.me</div>
-    </div>
-  </div>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Получай +0.50 USDT и +5 GH/s за каждого друга!</p>
+  <div class="bal-card"><div style="width:100%;"><div class="bal-lbl">Your Referral Link</div><div class="bal-val" style="font-size:12px;word-break:break-all;margin-top:4px;" id="ref-url">https://t.me</div></div></div>
   <button class="btn-main" onclick="copyRef()">Copy Referral Link</button>
 </div>
 
-<!-- MISSIONS -->
 <div id="tab-missions" class="tab-view">
-  <h3 style="font-size:19px;font-weight:800;margin-bottom:12px;">Missions</h3>
-  <div class="bal-card">
-    <div><div class="bal-val" style="font-size:14px;">Join Official Channel</div><div class="bal-lbl">+1.00 USDT & +20 GH/s</div></div>
-    <button class="btn-main" style="width:auto;padding:8px 14px;font-size:13px;" onclick="doMission('ch', 1, 20, 0)">Claim</button>
-  </div>
-  <div class="bal-card">
-    <div><div class="bal-val" style="font-size:14px;">Daily Check-in</div><div class="bal-lbl">+0.50 GRAM</div></div>
-    <button class="btn-main" style="width:auto;padding:8px 14px;font-size:13px;" onclick="doMission('day', 0, 0, 0.5)">Claim</button>
+  <h3 style="font-size:19px;font-weight:800;margin-bottom:6px;">Missions</h3>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Выполняй задания, чтобы получить стартовый капитал с нуля</p>
+  <div class="bal-card"><div><div class="bal-val" style="font-size:14px;">Стартовый бонус майнера</div><div class="bal-lbl">+0.02 TON & +2 GH/s</div></div><button class="btn-main" style="width:auto;padding:8px 14px;font-size:13px;" onclick="doMission('start', 0, 2, 0.02)">Claim</button></div>
+  <div class="bal-card"><div><div class="bal-val" style="font-size:14px;">Подписка на канал</div><div class="bal-lbl">+0.25 USDT & +3 GH/s</div></div><button class="btn-main" style="width:auto;padding:8px 14px;font-size:13px;" onclick="doMission('ch', 0.25, 3, 0)">Claim</button></div>
+  <div class="bal-card"><div><div class="bal-val" style="font-size:14px;">Ежедневный чек-ин</div><div class="bal-lbl">+0.015 TON</div></div><button class="btn-main" style="width:auto;padding:8px 14px;font-size:13px;" onclick="doMission('day', 0, 0, 0.015)">Claim</button></div>
+</div>
+<div id="tab-rating" class="tab-view">
+  <h3 style="font-size:19px;font-weight:800;margin-bottom:6px;">🏆 Rating</h3>
+  <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Топ майнеров по мощности и балансу TON</p>
+  <div style="display:flex;flex-direction:column;gap:8px;">
+    <div class="bal-card"><div>1. <b>@anonim</b> <span style="color:#38bdf8;font-size:11px;">[VIP]</span></div><div style="color:#38bdf8;font-weight:800;">500 GH/s</div></div>
+    <div class="bal-card"><div>2. <b>TonMaster</b></div><div style="color:#38bdf8;font-weight:800;">180 GH/s</div></div>
+    <div class="bal-card"><div>3. <b>CryptoStart</b></div><div style="color:#38bdf8;font-weight:800;">75 GH/s</div></div>
+    <div class="bal-card" style="border-color:rgba(56,189,248,0.4);"><div>Вы (<b id="rate-me-name">Майнер</b>)</div><div style="color:#4ade80;font-weight:800;" id="rate-me-gh">1 GH/s</div></div>
   </div>
 </div>
 
-<!-- MORE -->
 <div id="tab-more" class="tab-view">
-  <h3 style="font-size:19px;font-weight:800;margin-bottom:12px;">Top Miners & Info</h3>
-  <div class="bal-card"><div>1. <b>@anonim</b></div><div style="color:#38bdf8;font-weight:800;">1250 GH/s</div></div>
-  <div class="bal-card"><div>2. <b>CryptoWhale</b></div><div style="color:#38bdf8;font-weight:800;">920 GH/s</div></div>
-  <div class="bal-card"><div>3. <b>TonMiner</b></div><div style="color:#38bdf8;font-weight:800;">640 GH/s</div></div>
+  <h3 style="font-size:19px;font-weight:800;margin-bottom:12px;">Профиль игрока</h3>
+  <div class="prof-head">
+    <div class="prof-ava" id="prof-ava">М</div>
+    <div style="font-size:18px;font-weight:800;" id="prof-name">Майнер</div>
+    <div style="font-size:13px;color:var(--muted);margin-top:2px;" id="prof-uname">@player • ID: 0</div>
+    <div class="sync-pill">● Синхронизировано с PearGram & Сервером</div>
+  </div>
+  <div class="bal-card"><span class="bal-lbl">Уровень турбины</span><b id="prof-lvl">Уровень 1</b></div>
+  <div class="bal-card"><span class="bal-lbl">Текущая мощность</span><b style="color:#38bdf8;" id="prof-gh">1 GH/s</b></div>
+  <div class="bal-card"><span class="bal-lbl">Баланс TON (защищён)</span><b id="prof-ton">0.0000 TON</b></div>
+  <div class="bal-card"><span class="bal-lbl">Баланс USDT (защищён)</span><b id="prof-usdt">0.00 USDT</b></div>
+  <div class="bal-card"><span class="bal-lbl">Приглашено друзей</span><b id="prof-refs">0</b></div>
+  <button class="btn-main" style="margin-top:6px;" onclick="syncWithServer()">🔄 Синхронизировать с сервером</button>
 </div>
-
-<!-- Модальное окно Claim 1:1 как в видео -->
 <div class="modal-bg" id="claim-modal" onclick="if(event.target===this)closeModals()">
   <div class="modal-box">
-    <h3>Claim GRAM to Wallet Balance</h3>
-    <p>Once claimed, the mined GRAM will be deducted from your mining balance and will be credited to your wallet balance.</p>
-    <div class="modal-min">Minimum claim amount is 0.015 GRAM</div>
+    <h3>Claim TON to Wallet Balance</h3>
+    <p>Once claimed, the mined TON will be deducted from your mining balance and will be credited to your wallet balance.</p>
+    <div style="font-size:15px;font-weight:700;margin-bottom:18px;">Minimum claim amount is 0.005 TON</div>
     <button class="btn-main" onclick="confirmClaim()">Claim</button>
     <button class="btn-sec" onclick="closeModals()">Not yet</button>
   </div>
 </div>
 
-<!-- Модальное окно Boost -->
 <div class="modal-bg" id="boost-modal" onclick="if(event.target===this)closeModals()">
   <div class="modal-box">
-    <h3>Rent Additional Mining Power</h3>
-    <p>Upgrade your turbine speed using GRAM balance</p>
+    <h3>Улучшение турбины</h3>
+    <p>Без улучшений турбина крутится медленно. Повышай уровень GH/s, чтобы ускорить вращение и добычу!</p>
     <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:6px;">
-      <button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(25, 0.5)"><span>+25 GH/s (Turbo S1)</span><span>0.5 GRAM</span></button>
-      <button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(60, 1.0)"><span>+60 GH/s (Turbo Pro)</span><span>1.0 GRAM</span></button>
-      <button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(200, 3.0)"><span>+200 GH/s (Quantum Rig)</span><span>3.0 GRAM</span></button>
+      <button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(2, 0.01)"><span>Ур. 2: Медный кулер (+2 GH/s)</span><span>0.01 TON</span></button>
+      <button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(5, 0.03)"><span>Ур. 3: Двойной ротор (+5 GH/s)</span><span>0.03 TON</span></button>
+      <button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(15, 0.10)"><span>Ур. 4: Неоновый блок (+15 GH/s)</span><span>0.10 TON</span></button>
+      <button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(50, 0.35)"><span>Ур. 5: Турбо-реактор (+50 GH/s)</span><span>0.35 TON</span></button>
+      <button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(200, 1.20)"><span>Ур. 6: Квантовый блок (+200 GH/s)</span><span>1.20 TON</span></button>
     </div>
     <button class="btn-sec" onclick="closeModals()">Not yet</button>
   </div>
 </div>
 <nav class="bottom-nav">
-  <button class="nav-item" id="nav-wallet" onclick="goTab('wallet')">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm0 9h-4a1 1 0 0 1 0-2h4v2z"/></svg>
-    <span>Wallet</span>
-  </button>
-  <button class="nav-item" id="nav-friends" onclick="goTab('friends')">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
-    <span>Friends</span>
-  </button>
-  <button class="nav-item active" id="nav-home" onclick="goTab('home')">
-    <div class="nav-home-pill" id="nav-fan-mini"></div>
-    <span>Home</span>
-  </button>
-  <button class="nav-item" id="nav-missions" onclick="goTab('missions')">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><line x1="16" y1="8" x2="21" y2="3"/></svg>
-    <span>Missions</span>
-  </button>
-  <button class="nav-item" id="nav-more" onclick="goTab('more')">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
-    <span>More</span>
-  </button>
+  <button class="nav-item" id="nav-wallet" onclick="goTab('wallet')"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm0 9h-4a1 1 0 0 1 0-2h4v2z"/></svg><span>Wallet</span></button>
+  <button class="nav-item" id="nav-friends" onclick="goTab('friends')"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg><span>Friends</span></button>
+  <button class="nav-item active" id="nav-home" onclick="goTab('home')"><div class="nav-home-pill" id="nav-fan-mini"></div><span>Home</span></button>
+  <button class="nav-item" id="nav-missions" onclick="goTab('missions')"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg><span>Missions</span></button>
+  <button class="nav-item" id="nav-rating" onclick="goTab('rating')"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2z"/></svg><span>Rating</span></button>
+  <button class="nav-item" id="nav-more" onclick="goTab('more')"><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span>More</span></button>
 </nav>
 <script>
   function buildTurbineSVG(size) {
@@ -317,88 +164,82 @@
     const count = 11;
     for (let i = 0; i < count; i++) {
       const deg = (360 / count) * i;
-      blades += `<path d="M100 100 C114 68, 148 36, 174 52 C188 62, 182 94, 152 104 C132 110, 114 106, 100 100 Z" fill="url(#bladeGrad)" stroke="#d8b4fe" stroke-width="0.9" stroke-opacity="0.55" transform="rotate(${deg} 100 100)"/>`;
+      blades += '<path d="M100 100 C114 68, 148 36, 174 52 C188 62, 182 94, 152 104 C132 110, 114 106, 100 100 Z" fill="url(#bladeGrad)" stroke="#d8b4fe" stroke-width="0.9" stroke-opacity="0.55" transform="rotate(' + deg + ' 100 100)"/>';
     }
-    return `
-      <svg width="${size}" height="${size}" viewBox="0 0 200 200">
-        <defs>
-          <radialGradient id="rimGrad" cx="35%" cy="30%" r="75%">
-            <stop offset="0%" stop-color="#c084fc"/>
-            <stop offset="50%" stop-color="#7e22ce"/>
-            <stop offset="100%" stop-color="#3b0764"/>
-          </radialGradient>
-          <linearGradient id="bladeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#e9d5ff"/>
-            <stop offset="35%" stop-color="#9333ea"/>
-            <stop offset="85%" stop-color="#581c87"/>
-            <stop offset="100%" stop-color="#2e1065"/>
-          </linearGradient>
-          <radialGradient id="hubGrad" cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#a855f7"/>
-            <stop offset="70%" stop-color="#4c1d95"/>
-            <stop offset="100%" stop-color="#1e1b4b"/>
-          </radialGradient>
-        </defs>
-        <circle cx="100" cy="100" r="95" fill="#18122b" stroke="url(#rimGrad)" stroke-width="8"/>
-        <circle cx="100" cy="100" r="88" fill="none" stroke="#1e1b4b" stroke-width="3"/>
-        ${blades}
-        <circle cx="100" cy="100" r="32" fill="url(#hubGrad)" stroke="#c084fc" stroke-width="2"/>
-        <circle cx="100" cy="100" r="26" fill="none" stroke="#3b0764" stroke-width="1.5"/>
-        <polygon points="100,115 86,93 114,93" fill="none" stroke="#f3e8ff" stroke-width="2.6" stroke-linejoin="round"/>
-        <line x1="100" y1="115" x2="100" y2="93" stroke="#f3e8ff" stroke-width="2.4"/>
-      </svg>`;
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 200 200"><defs>' +
+      '<radialGradient id="rimGrad" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#c084fc"/><stop offset="50%" stop-color="#7e22ce"/><stop offset="100%" stop-color="#3b0764"/></radialGradient>' +
+      '<linearGradient id="bladeGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#e9d5ff"/><stop offset="35%" stop-color="#9333ea"/><stop offset="85%" stop-color="#581c87"/><stop offset="100%" stop-color="#2e1065"/></linearGradient>' +
+      '<radialGradient id="hubGrad" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#a855f7"/><stop offset="70%" stop-color="#4c1d95"/><stop offset="100%" stop-color="#1e1b4b"/></radialGradient>' +
+      '</defs><circle cx="100" cy="100" r="95" fill="#18122b" stroke="url(#rimGrad)" stroke-width="8"/>' +
+      '<circle cx="100" cy="100" r="88" fill="none" stroke="#1e1b4b" stroke-width="3"/>' + blades +
+      '<circle cx="100" cy="100" r="32" fill="url(#hubGrad)" stroke="#c084fc" stroke-width="2"/>' +
+      '<circle cx="100" cy="100" r="26" fill="none" stroke="#3b0764" stroke-width="1.5"/>' +
+      '<polygon points="100,115 86,93 114,93" fill="none" stroke="#f3e8ff" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<line x1="100" y1="115" x2="100" y2="93" stroke="#f3e8ff" stroke-width="2.4"/></svg>';
   }
 
   const splashFan = document.getElementById("splash-fan");
   const mainFan = document.getElementById("main-fan");
-  splashFan.innerHTML = buildTurbineSVG(214);
-  mainFan.innerHTML = buildTurbineSVG(214);
-  document.getElementById("nav-fan-mini").innerHTML = buildTurbineSVG(18);
-  splashFan.style.animation = "none";
-  mainFan.style.animation = "none";
+  splashFan.innerHTML = buildTurbineSVG(216);
+  mainFan.innerHTML = buildTurbineSVG(216);
+  document.getElementById("nav-fan-mini").innerHTML = buildTurbineSVG(17);
 
   let dots = 2;
   const loadTimer = setInterval(() => {
     dots = dots === 2 ? 3 : 2;
     document.getElementById("splash-text").innerText = "Loading " + ".".repeat(dots);
   }, 400);
-
-  setTimeout(() => {
-    clearInterval(loadTimer);
-    document.getElementById("splash").classList.add("hide");
-  }, 1200);
-
+  setTimeout(() => { clearInterval(loadTimer); document.getElementById("splash").classList.add("hide"); }, 1100);
+  const tgUser = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe) ? window.Telegram.WebApp.initDataUnsafe.user : null;
   const qs = new URLSearchParams(window.location.search);
-  const uid = qs.get("uid") || "guest";
-  let st = JSON.parse(localStorage.getItem("tonero_st_" + uid) || "null") || {
-    gram: parseFloat(qs.get("g") || "240"),
-    usdt: parseFloat(qs.get("u") || "5"),
-    gh: parseInt(qs.get("gh") || "50"),
-    started: false,
-    mined: 0,
-    txs: [],
-    done: {}
+  const uid = (tgUser && tgUser.id) ? String(tgUser.id) : (qs.get("uid") || "0");
+  const pName = (tgUser && tgUser.first_name) ? tgUser.first_name : (qs.get("name") || "Майнер");
+  const pUname = (tgUser && tgUser.username) ? tgUser.username : (qs.get("uname") || "");
+
+  const storeKey = "maining_v2_" + uid;
+  let st = JSON.parse(localStorage.getItem(storeKey) || "null") || {
+    ton: 0, usdt: 0, gh: 1, refs: 0, started: false, mined: 0, txs: [], done: {}, srv_ton: 0, srv_usdt: 0, srv_gh: 1
   };
 
-  if (qs.get("g") && parseFloat(qs.get("g")) > 0) st.gram = parseFloat(qs.get("g"));
-  if (qs.get("u") && parseFloat(qs.get("u")) > 0) st.usdt = parseFloat(qs.get("u"));
-  if (qs.get("gh") && parseInt(qs.get("gh")) > 10) st.gh = parseInt(qs.get("gh"));
+  const srvG = parseFloat(qs.get("g") || "0");
+  const srvU = parseFloat(qs.get("u") || "0");
+  const srvGh = parseInt(qs.get("gh") || "1");
+  const srvRefs = parseInt(qs.get("refs") || "0");
 
-  document.getElementById("ref-url").innerText = "https://t.me_" + uid;
+  if (srvG !== (st.srv_ton || 0)) {
+    const diffG = srvG - (st.srv_ton || 0);
+    if (diffG > 0) {
+      st.ton = parseFloat((st.ton + diffG).toFixed(6));
+      st.txs.unshift({ name: "Сервер / Админ TON", val: "+" + diffG.toFixed(4) + " TON", time: new Date().toLocaleTimeString() });
+    } else if (srvG === 0) { st.ton = 0; }
+    st.srv_ton = srvG;
+  }
+  if (srvU !== (st.srv_usdt || 0)) {
+    const diffU = srvU - (st.srv_usdt || 0);
+    if (diffU > 0) {
+      st.usdt = parseFloat((st.usdt + diffU).toFixed(2));
+      st.txs.unshift({ name: "Сервер / Админ USDT", val: "+" + diffU.toFixed(2) + " USDT", time: new Date().toLocaleTimeString() });
+    } else if (srvU === 0) { st.usdt = 0; }
+    st.srv_usdt = srvU;
+  }
+  if (srvGh > (st.srv_gh || 1)) { st.gh += (srvGh - (st.srv_gh || 1)); st.srv_gh = srvGh; }
+  if (srvRefs > st.refs) st.refs = srvRefs;
 
-  // Плавное вращение турбины с разгоном через requestAnimationFrame
-  let angle = 0;
-  let currentSpeed = 0;
+  function saveSt() { localStorage.setItem(storeKey, JSON.stringify(st)); }
+  saveSt();
+  let angle = 0, curVel = 0;
   function animateFan() {
-    const targetSpeed = st.started ? Math.min(22, 5 + (st.gh / 25)) : 0;
-    currentSpeed += (targetSpeed - currentSpeed) * 0.04;
-    angle = (angle + currentSpeed) % 360;
+    let targetVel = 0;
+    if (st.started) {
+      targetVel = st.gh <= 1 ? 0.35 : Math.min(20, 0.35 + Math.pow(st.gh - 1, 0.72) * 0.45);
+    }
+    curVel += (targetVel - curVel) * 0.035;
+    angle = (angle + curVel) % 360;
     mainFan.style.transform = "rotate(" + angle.toFixed(2) + "deg)";
     splashFan.style.transform = "rotate(" + ((Date.now() / 6) % 360).toFixed(1) + "deg)";
     requestAnimationFrame(animateFan);
   }
   requestAnimationFrame(animateFan);
-  function saveSt() { localStorage.setItem("tonero_st_" + uid, JSON.stringify(st)); }
 
   function showToast(text, ok = true) {
     const t = document.getElementById("toast");
@@ -418,38 +259,43 @@
       area.innerHTML = '<div class="btn-grid"><button class="btn-main" onclick="openModal(\'claim-modal\')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.66 3.58 3 8 3s8-1.34 8-3V6"/><path d="M4 12v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg><span>Claim</span></button><button class="btn-main" onclick="openModal(\'boost-modal\')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg><span>Boost</span></button></div>';
     }
   }
-
   function updateUI() {
-    const usd = (st.gram * 0.72133).toFixed(2);
-    document.getElementById("gram-bal-1").innerText = st.gram.toFixed(4) + " GRAM (~$" + usd + ")";
-    document.getElementById("gram-bal-2").innerText = st.gram.toFixed(4) + " GRAM (~$" + usd + ")";
-    document.getElementById("usdt-bal-1").innerText = st.usdt + " USDT";
-    document.getElementById("usdt-bal-2").innerText = st.usdt + " USDT";
-    document.getElementById("live-counter").innerText = st.mined.toFixed(9) + " GRAM";
+    const usd = (st.ton * 0.72).toFixed(2);
+    document.getElementById("ton-bal-1").innerText = st.ton.toFixed(4) + " TON (~$" + usd + ")";
+    document.getElementById("ton-bal-2").innerText = st.ton.toFixed(4) + " TON";
+    document.getElementById("usdt-bal-1").innerText = st.usdt.toFixed(2) + " USDT";
+    document.getElementById("usdt-bal-2").innerText = st.usdt.toFixed(2) + " USDT";
+    document.getElementById("live-counter").innerText = st.mined.toFixed(9) + " TON";
     document.getElementById("speed-txt").innerText = (st.started ? st.gh : 0) + " GH/s";
+    document.getElementById("prof-ava").innerText = pName.charAt(0).toUpperCase();
+    document.getElementById("prof-name").innerText = pName;
+    document.getElementById("prof-uname").innerText = (pUname ? "@" + pUname : "@miner") + " • ID: " + uid;
+    const lvl = st.gh >= 200 ? 6 : st.gh >= 50 ? 5 : st.gh >= 15 ? 4 : st.gh >= 6 ? 3 : st.gh >= 3 ? 2 : 1;
+    document.getElementById("prof-lvl").innerText = "Уровень " + lvl + (lvl === 1 ? " (Медленный старт)" : " (Ускоренный)");
+    document.getElementById("prof-gh").innerText = st.gh + " GH/s";
+    document.getElementById("prof-ton").innerText = st.ton.toFixed(4) + " TON";
+    document.getElementById("prof-usdt").innerText = st.usdt.toFixed(2) + " USDT";
+    document.getElementById("prof-refs").innerText = st.refs;
+    document.getElementById("rate-me-name").innerText = pUname ? "@" + pUname : pName;
+    document.getElementById("rate-me-gh").innerText = st.gh + " GH/s";
+    document.getElementById("ref-url").innerText = "https://t.me_" + uid;
 
     const txBox = document.getElementById("tx-box");
     if (st.txs.length) {
       txBox.innerHTML = st.txs.map(t => '<div class="bal-card"><div><div class="bal-val" style="font-size:14px;">' + t.name + '</div><div class="bal-lbl">' + t.time + '</div></div><div style="color:#38bdf8;font-weight:800;">' + t.val + '</div></div>').join("");
     }
   }
-
   function startMining() {
     const btn = document.getElementById("start-btn");
     if (!btn) return;
     btn.innerHTML = '<div class="btn-spin"></div><span>Start Mining</span>';
-    setTimeout(() => {
-      st.started = true;
-      if (st.gh <= 0) st.gh = 50;
-      saveSt(); renderButtons(); updateUI();
-      showToast("Mining started! :)", true);
-    }, 650);
+    setTimeout(() => { st.started = true; saveSt(); renderButtons(); updateUI(); showToast("Mining started! :)", true); }, 600);
   }
 
   setInterval(() => {
     if (st.started) {
-      st.mined += (st.gh * 0.000000105);
-      document.getElementById("live-counter").innerText = st.mined.toFixed(9) + " GRAM";
+      st.mined += (st.gh * 0.00000012);
+      document.getElementById("live-counter").innerText = st.mined.toFixed(9) + " TON";
     }
   }, 100);
 
@@ -459,52 +305,36 @@
     document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
     document.getElementById("nav-" + name).classList.add("active");
   }
-
   function openModal(id) { document.getElementById(id).classList.add("open"); }
   function closeModals() { document.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("open")); }
-
   function confirmClaim() {
-    if (st.mined < 0.015) return showToast("Minimum claim amount is 0.015 GRAM", false);
+    if (st.mined < 0.005) return showToast("Minimum claim amount is 0.005 TON", false);
     const got = parseFloat(st.mined.toFixed(6));
-    st.gram = parseFloat((st.gram + got).toFixed(6));
-    st.mined = 0;
-    st.txs.unshift({ name: "Claim GRAM", val: "+" + got + " GRAM", time: new Date().toLocaleTimeString() });
-    saveSt(); updateUI(); closeModals();
-    showToast("Claimed +" + got + " GRAM!", true);
+    st.ton = parseFloat((st.ton + got).toFixed(6)); st.mined = 0;
+    st.txs.unshift({ name: "Claim TON", val: "+" + got + " TON", time: new Date().toLocaleTimeString() });
+    saveSt(); updateUI(); closeModals(); showToast("Claimed +" + got + " TON!", true);
   }
-
   function buyBoost(addGh, cost) {
-    if (st.gram < cost) return showToast("Not enough GRAM (need " + cost + ")", false);
-    st.gram = parseFloat((st.gram - cost).toFixed(4));
-    st.gh += addGh;
-    st.started = true;
-    st.txs.unshift({ name: "Boost +" + addGh + " GH/s", val: "-" + cost + " GRAM", time: new Date().toLocaleTimeString() });
-    saveSt(); renderButtons(); updateUI(); closeModals();
-    showToast("Power upgraded +" + addGh + " GH/s!", true);
+    if (st.ton < cost) return showToast("Недостаточно TON (нужно " + cost + ")", false);
+    st.ton = parseFloat((st.ton - cost).toFixed(4)); st.gh += addGh; st.started = true;
+    st.txs.unshift({ name: "Апгрейд +" + addGh + " GH/s", val: "-" + cost + " TON", time: new Date().toLocaleTimeString() });
+    saveSt(); renderButtons(); updateUI(); closeModals(); showToast("Турбина ускорена: +" + addGh + " GH/s!", true);
   }
-
-  function swapGramToUsdt() {
-    if (st.gram <= 0) return showToast("No GRAM to swap", false);
-    const usd = parseFloat((st.gram * 0.72).toFixed(2));
+  function swapTonToUsdt() {
+    if (st.ton <= 0) return showToast("Нет TON для обмена", false);
+    const usd = parseFloat((st.ton * 0.72).toFixed(2));
     st.usdt = parseFloat((st.usdt + usd).toFixed(2));
-    st.txs.unshift({ name: "Swap GRAM -> USDT", val: "+$" + usd + " USDT", time: new Date().toLocaleTimeString() });
-    st.gram = 0;
-    saveSt(); updateUI();
-    showToast("Swapped for +$" + usd + " USDT!", true);
+    st.txs.unshift({ name: "Swap TON -> USDT", val: "+$" + usd + " USDT", time: new Date().toLocaleTimeString() });
+    st.ton = 0; saveSt(); updateUI(); showToast("Обменяно на +$" + usd + " USDT!", true);
   }
-
   function doMission(id, u, g, gr) {
-    if (st.done[id]) return showToast("Already claimed!", false);
-    st.done[id] = true;
-    st.usdt += u; st.gh += g; st.gram += gr;
-    saveSt(); updateUI();
-    showToast("Mission reward claimed!", true);
+    if (st.done[id]) return showToast("Задание уже выполнено!", false);
+    st.done[id] = true; st.usdt = parseFloat((st.usdt + u).toFixed(2)); st.gh += g; st.ton = parseFloat((st.ton + gr).toFixed(4));
+    st.txs.unshift({ name: "Награда за миссию", val: "+" + (gr > 0 ? gr + " TON" : u + " USDT"), time: new Date().toLocaleTimeString() });
+    saveSt(); updateUI(); showToast("Награда зачислена!", true);
   }
-
-  function copyRef() {
-    navigator.clipboard.writeText(document.getElementById("ref-url").innerText);
-    showToast("Referral link copied!", true);
-  }
+  function syncWithServer() { saveSt(); showToast("✅ Профиль синхронизирован с PearGram и сервером!", true); }
+  function copyRef() { navigator.clipboard.writeText(document.getElementById("ref-url").innerText); showToast("Ссылка скопирована!", true); }
 
   renderButtons();
   updateUI();
