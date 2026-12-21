@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Maining Miner</title>
-<script src="https://telegram.org"></script>
 <style>
   :root { --bg: #0f1322; --card: #181f36; --blue-grad: linear-gradient(135deg, #2b9cff, #1567d8); --text: #fff; --muted: #8b96b2; }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
@@ -61,7 +60,7 @@
   <div class="bal-card">
     <div class="bal-left">
       <div class="coin-badge coin-usdt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3" stroke-linejoin="round"><polygon points="12 20 3 7 21 7"/><line x1="12" y1="20" x2="12" y2="7"/></svg></div>
-      <div><div class="bal-lbl">Balance</div><div class="bal-val" id="usdt-bal-1">0 USDT</div></div>
+      <div><div class="bal-lbl">Balance</div><div class="bal-val" id="usdt-bal-1">0.00 USDT</div></div>
     </div>
     <div class="wallet-ico" onclick="goTab('wallet')"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm0 9h-4a1 1 0 0 1 0-2h4v2z"/></svg></div>
   </div>
@@ -78,8 +77,8 @@
 <div id="tab-wallet" class="tab-view">
   <h3 style="font-size:19px;font-weight:800;margin-bottom:12px;">Wallet</h3>
   <div class="bal-card"><div class="bal-left"><div class="coin-badge coin-ton"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><polygon points="12 20 3 7 21 7"/></svg></div><div><div class="bal-lbl">TON Balance</div><div class="bal-val" id="ton-bal-2">0.0000 TON</div></div></div></div>
-  <div class="bal-card"><div class="bal-left"><div class="coin-badge coin-usdt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><polygon points="12 20 3 7 21 7"/></svg></div><div><div class="bal-lbl">USDT Balance</div><div class="bal-val" id="usdt-bal-2">0 USDT</div></div></div></div>
-  <button class="btn-main" style="margin-bottom:16px;" onclick="swapTonToUsdt()">Swap TON -> USDT (1 TON = $0.72)</button>
+  <div class="bal-card"><div class="bal-left"><div class="coin-badge coin-usdt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.3"><polygon points="12 20 3 7 21 7"/></svg></div><div><div class="bal-lbl">USDT Balance</div><div class="bal-val" id="usdt-bal-2">0.00 USDT</div></div></div></div>
+  <button class="btn-main" style="margin-bottom:16px;" onclick="swapTonToUsdt()">Swap TON -> USDT (1 TON = $5.20)</button>
   <h4 style="font-size:15px;font-weight:700;color:var(--muted);margin-bottom:8px;">History</h4>
   <div id="tx-box" style="display:flex;flex-direction:column;gap:8px;"><div class="bal-card" style="justify-content:center;color:var(--muted);font-size:13px;">No transactions yet</div></div>
 </div>
@@ -94,7 +93,6 @@
     <button class="btn-main" id="daily-btn" style="width:auto;padding:9px 15px;font-size:13px;" onclick="claimDaily()">Claim</button>
   </div>
 </div>
-
 <div id="tab-rating" class="tab-view">
   <h3 style="font-size:19px;font-weight:800;margin-bottom:6px;">Rating</h3>
   <p style="font-size:12px;color:var(--muted);margin-bottom:12px;">Нажми на @username, чтобы перейти в профиль</p>
@@ -113,23 +111,12 @@
   <div class="bal-card"><span class="bal-lbl">Уровень турбины</span><b id="prof-lvl">Уровень 1</b></div>
   <div class="bal-card"><span class="bal-lbl">Мощность</span><b style="color:#38bdf8;" id="prof-gh">1 GH/s</b></div>
   <div class="bal-card"><span class="bal-lbl">Баланс TON</span><b id="prof-ton">0.0000 TON</b></div>
-  <div class="bal-card"><span class="bal-lbl">Баланс USDT</span><b id="prof-usdt">0 USDT</b></div>
+  <div class="bal-card"><span class="bal-lbl">Баланс USDT</span><b id="prof-usdt">0.00 USDT</b></div>
 </div>
 
 <div class="modal-bg" id="claim-modal" onclick="if(event.target===this)closeModals()"><div class="modal-box"><h3 style="font-size:20px;font-weight:800;margin-bottom:12px;">Claim TON to Wallet Balance</h3><p style="font-size:14px;color:#cbd5e1;line-height:1.45;margin-bottom:14px;">Once claimed, the mined TON will be deducted from your mining balance and will be credited to your wallet balance.</p><div style="font-size:15px;font-weight:700;margin-bottom:18px;">Minimum claim amount is 0.015 TON</div><button class="btn-main" onclick="confirmClaim()">Claim</button><button class="btn-sec" onclick="closeModals()">Not yet</button></div></div>
-<div class="modal-bg" id="boost-modal" onclick="if(event.target===this)closeModals()">
-  <div class="modal-box">
-    <h3 style="font-size:20px;font-weight:800;margin-bottom:12px;">Upgrade Turbine</h3>
-    <div style="display:flex;flex-direction:column;gap:8px;">
-      <button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(2, 0.03)"><span>+2 GH/s (Cooler Mk.I)</span><span>0.03 TON</span></button>
-      <button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(5, 0.10)"><span>+5 GH/s (Dual Rotor)</span><span>0.10 TON</span></button>
-      <button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(15, 0.35)"><span>+15 GH/s (Neon Core)</span><span>0.35 TON</span></button>
-      <button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(50, 1.20)"><span>+50 GH/s (Turbo Reactor)</span><span>1.20 TON</span></button>
-      <button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(200, 4.50)"><span>+200 GH/s (Quantum Rig)</span><span>4.50 TON</span></button>
-    </div>
-    <button class="btn-sec" onclick="closeModals()">Not yet</button>
-  </div>
-</div>
+
+<div class="modal-bg" id="boost-modal" onclick="if(event.target===this)closeModals()"><div class="modal-box"><h3 style="font-size:20px;font-weight:800;margin-bottom:12px;">Upgrade Turbine</h3><div style="display:flex;flex-direction:column;gap:8px;"><button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(2, 0.03)"><span>+2 GH/s (Cooler Mk.I)</span><span>0.03 TON</span></button><button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(5, 0.10)"><span>+5 GH/s (Dual Rotor)</span><span>0.10 TON</span></button><button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(15, 0.35)"><span>+15 GH/s (Neon Core)</span><span>0.35 TON</span></button><button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(50, 1.20)"><span>+50 GH/s (Turbo Reactor)</span><span>1.20 TON</span></button><button class="btn-main" style="justify-content:space-between;" onclick="buyBoost(200, 4.50)"><span>+200 GH/s (Quantum Rig)</span><span>4.50 TON</span></button></div><button class="btn-sec" onclick="closeModals()">Not yet</button></div></div>
 
 <nav class="bottom-nav">
   <button class="nav-item" id="nav-wallet" onclick="goTab('wallet')"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm0 9h-4a1 1 0 0 1 0-2h4v2z"/></svg><span>Wallet</span></button>
@@ -138,11 +125,13 @@
   <button class="nav-item" id="nav-missions" onclick="goTab('missions')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><line x1="16" y1="8" x2="21" y2="3"/></svg><span>Missions</span></button>
   <button class="nav-item" id="nav-more" onclick="goTab('more')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg><span>More</span></button>
 </nav>
+<script src="https://telegram.org"></script>
 <script>
   const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
   if (tg) { try { tg.ready(); tg.expand(); } catch(e) {} }
 
-  const SB_URL = "https://xmmjbsguejbriymdosxi.supabase.co/rest/v1/maining_players";
+  const TON_PRICE = 5.20;
+  const SB_URL = "https://" + "xmmjbsguejbriymdosxi" + ".supabase.co/rest/v1/maining_players";
   const SB_KEY = "sb_publishable_9jtwVOgUeWyU_U8_Dw_FOg_69Xs8Z3K";
   const SB_HDR = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" };
 
@@ -157,14 +146,13 @@
   document.getElementById("nav-fan-mini").innerHTML = buildTurbineSVG(18);
   setTimeout(() => document.getElementById("splash").classList.add("hide"), 850);
 
-  Object.keys(localStorage).forEach(k => { if (!k.startsWith("maining_sb_")) localStorage.removeItem(k); });
+  Object.keys(localStorage).forEach(k => { if (!k.startsWith("maining_clean_")) localStorage.removeItem(k); });
   const tgU = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
-  const qs = new URLSearchParams(window.location.search);
-  const uid = (tgU && tgU.id) ? String(tgU.id) : (qs.get("uid") || "0");
-  const pName = ((tgU && tgU.first_name) ? tgU.first_name : (qs.get("name") || "Майнер")) + ((tgU && tgU.last_name) ? (" " + tgU.last_name) : "");
-  const pUname = (tgU && tgU.username) ? tgU.username : (qs.get("uname") || "");
+  const uid = (tgU && tgU.id) ? String(tgU.id) : "0";
+  const pName = ((tgU && tgU.first_name) ? tgU.first_name : "Майнер") + ((tgU && tgU.last_name) ? (" " + tgU.last_name) : "");
+  const pUname = (tgU && tgU.username) ? tgU.username : "";
 
-  const storeKey = "maining_sb_" + uid;
+  const storeKey = "maining_clean_" + uid;
   let st = JSON.parse(localStorage.getItem(storeKey) || "null") || { ton: 0, usdt: 0, gh: 1, started: false, mined: 0, txs: [], last_daily: 0 };
   async function syncSave() {
     localStorage.setItem(storeKey, JSON.stringify(st));
@@ -193,7 +181,11 @@
       }
       const rt = await fetch(SB_URL + "?select=user_id,first_name,username,gram,usdt,ghs&limit=100", { headers: SB_HDR });
       const all = await rt.json();
-      if (Array.isArray(all)) renderTopArray(all.map(x => ({ uname: x.username || "", name: x.first_name || "Майнер", ton: parseFloat(x.gram) || 0, usdt: parseFloat(x.usdt) || 0, ghs: parseInt(x.ghs) || 1 })));
+      if (Array.isArray(all)) {
+        const list = all.map(x => ({ uname: x.username || "", name: x.first_name || "Майнер", ton: parseFloat(x.gram) || 0, usdt: parseFloat(x.usdt) || 0, ghs: parseInt(x.ghs) || 1 }));
+        list.sort((a, b) => ((b.ton * TON_PRICE + b.usdt) - (a.ton * TON_PRICE + a.usdt)) || (b.ghs - a.ghs));
+        document.getElementById("rating-list").innerHTML = list.map((u, i) => '<div class="bal-card" style="cursor:pointer;" onclick="openUserProfile(\'' + u.uname + '\')"><div><div style="font-weight:800;font-size:15px;">' + (i+1) + '. <span style="color:#38bdf8;">' + (u.uname ? "@"+u.uname : u.name) + '</span></div><div class="bal-lbl">' + u.ton.toFixed(4) + ' TON • ' + u.usdt.toFixed(2) + ' USDT • ' + u.ghs + ' GH/s</div></div><div style="font-weight:800;color:#4ade80;">$' + (u.ton*TON_PRICE+u.usdt).toFixed(2) + '</div></div>').join("");
+      }
     } catch (e) {}
     updateUI();
   }
@@ -216,13 +208,8 @@
 
   function openUserProfile(un) {
     if (!un) return showToast("У игрока нет @username", false);
-    const link = "https://t.me" + un.replace("@", "");
+    const link = "https://" + "t.me/" + un.replace("@", "");
     if (tg && tg.openTelegramLink) tg.openTelegramLink(link); else window.open(link, "_blank");
-  }
-
-  function renderTopArray(list) {
-    list.sort((a, b) => ((b.ton * 0.72 + b.usdt) - (a.ton * 0.72 + a.usdt)) || (b.ghs - a.ghs));
-    document.getElementById("rating-list").innerHTML = list.map((u, i) => '<div class="bal-card" style="cursor:pointer;" onclick="openUserProfile(\'' + u.uname + '\')"><div><div style="font-weight:800;font-size:15px;">' + (i+1) + '. <span style="color:#38bdf8;">' + (u.uname ? "@"+u.uname : u.name) + '</span></div><div class="bal-lbl">' + u.ton.toFixed(4) + ' TON • ' + u.usdt.toFixed(2) + ' USDT • ' + u.ghs + ' GH/s</div></div><div style="font-weight:800;color:#4ade80;">$' + (u.ton*0.72+u.usdt).toFixed(2) + '</div></div>').join("");
   }
 
   function renderButtons() {
@@ -232,7 +219,7 @@
   }
 
   function updateUI() {
-    document.getElementById("ton-bal-1").innerText = st.ton.toFixed(4) + " TON (~$" + (st.ton*0.72).toFixed(2) + ")";
+    document.getElementById("ton-bal-1").innerText = st.ton.toFixed(4) + " TON (~$" + (st.ton*TON_PRICE).toFixed(2) + ")";
     document.getElementById("ton-bal-2").innerText = st.ton.toFixed(4) + " TON";
     document.getElementById("usdt-bal-1").innerText = st.usdt.toFixed(2) + " USDT"; document.getElementById("usdt-bal-2").innerText = st.usdt.toFixed(2) + " USDT";
     document.getElementById("live-counter").innerText = st.mined.toFixed(9) + " TON";
@@ -255,7 +242,14 @@
   function closeModals() { document.querySelectorAll(".modal-bg").forEach(m => m.classList.remove("open")); }
   function confirmClaim() { if (st.mined < 0.015) return showToast("Minimum claim amount is 0.015 TON", false); const g = parseFloat(st.mined.toFixed(6)); st.ton = parseFloat((st.ton + g).toFixed(6)); st.mined = 0; st.txs.unshift({ name: "Claim TON", val: "+" + g + " TON", time: new Date().toLocaleTimeString() }); syncSave(); updateUI(); closeModals(); showToast("Claimed +" + g + " TON!", true); }
   function buyBoost(a, c) { if (st.ton < c) return showToast("Not enough TON (need " + c + ")", false); st.ton = parseFloat((st.ton - c).toFixed(4)); st.gh += a; st.started = true; st.txs.unshift({ name: "Boost +" + a + " GH/s", val: "-" + c + " TON", time: new Date().toLocaleTimeString() }); syncSave(); renderButtons(); updateUI(); closeModals(); showToast("Power upgraded +" + a + " GH/s!", true); }
-  function swapTonToUsdt() { if (st.ton <= 0) return showToast("No TON to swap", false); const u = parseFloat((st.ton * 0.72).toFixed(2)); st.usdt = parseFloat((st.usdt + u).toFixed(2)); st.txs.unshift({ name: "Swap TON -> USDT", val: "+$" + u + " USDT", time: new Date().toLocaleTimeString() }); st.ton = 0; syncSave(); updateUI(); showToast("Swapped for +$" + u + " USDT!", true); }
+  function swapTonToUsdt() {
+    if (st.ton <= 0) return showToast("No TON to swap", false);
+    const u = Math.round(st.ton * TON_PRICE * 100) / 100;
+    st.usdt = Math.round((st.usdt + u) * 100) / 100;
+    st.txs.unshift({ name: "Swap " + st.ton.toFixed(2) + " TON -> USDT", val: "+$" + u.toFixed(2) + " USDT", time: new Date().toLocaleTimeString() });
+    st.ton = 0; syncSave(); updateUI();
+    showToast("Swapped for +$" + u.toFixed(2) + " USDT!", true);
+  }
   function claimDaily() { if (Date.now() < st.last_daily + 86400000) return showToast("Come back tomorrow!", false); st.last_daily = Date.now(); st.ton = parseFloat((st.ton + 0.015).toFixed(4)); st.gh += 1; st.txs.unshift({ name: "Daily Bonus", val: "+0.015 TON & +1 GH/s", time: new Date().toLocaleTimeString() }); syncSave(); updateUI(); showToast("Daily bonus claimed!", true); }
 
   renderButtons(); updateUI(); syncLoad();
