@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<script src="https://telegram.org"></script>
+
 <script>
   const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
   if (tg) { try { tg.ready(); tg.expand(); } catch(e) {} }
@@ -34,7 +34,9 @@
     dots = dots === 2 ? 3 : 2;
     document.getElementById("splash-text").innerText = "Loading " + ".".repeat(dots);
   }, 400);
-  setTimeout(() => { clearInterval(loadTimer); document.getElementById("splash").classList.add("hide"); }, 1100);
+  setTimeout(() => { clearInterval(loadTimer); document.getElementById("splash").classList.add("hide"); }, 1000);
+
+  Object.keys(localStorage).forEach(k => { if (!k.startsWith("maining_v5_")) localStorage.removeItem(k); });
 
   const tgUser = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null;
   const qs = new URLSearchParams(window.location.search);
@@ -43,7 +45,7 @@
   const pLast = (tgUser && tgUser.last_name) ? (" " + tgUser.last_name) : "";
   const pName = (pFirst + pLast).trim();
   const pUname = (tgUser && tgUser.username) ? tgUser.username : (qs.get("uname") || "");
-  const storeKey = "maining_zero_v4_" + uid;
+  const storeKey = "maining_v5_" + uid;
   let st = JSON.parse(localStorage.getItem(storeKey) || "null") || {
     ton: 0, usdt: 0, gh: 1, refs: 0, started: false, mined: 0, txs: [], done: {}, srv_ton: 0, srv_usdt: 0, srv_gh: 1
   };
@@ -56,13 +58,13 @@
   if (srvG > (st.srv_ton || 0)) {
     const diffG = srvG - (st.srv_ton || 0);
     st.ton = parseFloat((st.ton + diffG).toFixed(6));
-    st.txs.unshift({ name: "Начисление @anonim (TON)", val: "+" + diffG.toFixed(4) + " TON", time: new Date().toLocaleTimeString() });
+    st.txs.unshift({ name: "Выдача @anonim (TON)", val: "+" + diffG.toFixed(4) + " TON", time: new Date().toLocaleTimeString() });
     st.srv_ton = srvG;
   }
   if (srvU > (st.srv_usdt || 0)) {
     const diffU = srvU - (st.srv_usdt || 0);
     st.usdt = parseFloat((st.usdt + diffU).toFixed(2));
-    st.txs.unshift({ name: "Начисление @anonim (USDT)", val: "+" + diffU.toFixed(2) + " USDT", time: new Date().toLocaleTimeString() });
+    st.txs.unshift({ name: "Выдача @anonim (USDT)", val: "+" + diffU.toFixed(2) + " USDT", time: new Date().toLocaleTimeString() });
     st.srv_usdt = srvU;
   }
   if (srvGh > (st.srv_gh || 1)) { st.gh += (srvGh - (st.srv_gh || 1)); st.srv_gh = srvGh; }
@@ -70,6 +72,7 @@
 
   function saveSt() { localStorage.setItem(storeKey, JSON.stringify(st)); }
   saveSt();
+
   let angle = 0, curVel = 0;
   function animateFan() {
     const targetVel = st.started ? (st.gh <= 1 ? 0.35 : Math.min(20, 0.35 + Math.pow(st.gh - 1, 0.72) * 0.45)) : 0;
@@ -80,7 +83,6 @@
     requestAnimationFrame(animateFan);
   }
   requestAnimationFrame(animateFan);
-
   function showToast(text, ok = true) {
     const t = document.getElementById("toast");
     document.getElementById("toast-txt").innerText = text;
@@ -97,6 +99,7 @@
       area.innerHTML = '<div class="btn-grid"><button class="btn-main" onclick="openModal(\'claim-modal\')">🪙 <span>Claim</span></button><button class="btn-main" onclick="openModal(\'boost-modal\')">🚀 <span>Boost</span></button></div>';
     }
   }
+
   function updateUI() {
     const usd = (st.ton * 0.72).toFixed(2);
     document.getElementById("ton-bal-1").innerText = st.ton.toFixed(4) + " TON (~$" + usd + ")";
@@ -107,9 +110,11 @@
     document.getElementById("speed-txt").innerText = (st.started ? st.gh : 0) + " GH/s";
     document.getElementById("prof-ava").innerText = pName.charAt(0).toUpperCase();
     document.getElementById("prof-name").innerText = pName;
-    document.getElementById("prof-uname").innerText = (pUname ? "@" + pUname : "Без username") + " • PearGram ID: " + uid;
+    document.getElementById("prof-uname").innerText = pUname ? ("@" + pUname) : "Никнейм не указан";
+    document.getElementById("prof-id").innerText = "PearGram ID: " + uid;
+    document.getElementById("prof-status").innerText = (pUname.toLowerCase() === "anonim" || uid === "1780243353") ? "👑 Администратор (@anonim)" : "⛏ Игрок Maining Miner";
     const lvl = st.gh >= 200 ? 6 : st.gh >= 50 ? 5 : st.gh >= 15 ? 4 : st.gh >= 6 ? 3 : st.gh >= 3 ? 2 : 1;
-    document.getElementById("prof-lvl").innerText = "Уровень " + lvl;
+    document.getElementById("prof-lvl").innerText = "Уровень " + lvl + (lvl === 1 ? " (Базовая)" : " (Ускоренная)");
     document.getElementById("prof-gh").innerText = st.gh + " GH/s";
     document.getElementById("prof-ton").innerText = st.ton.toFixed(4) + " TON";
     document.getElementById("prof-usdt").innerText = st.usdt.toFixed(2) + " USDT";
@@ -135,7 +140,7 @@
   function buyBoost(addGh, cost) { if (st.ton < cost) return showToast("Недостаточно TON (нужно " + cost + ")", false); st.ton = parseFloat((st.ton - cost).toFixed(4)); st.gh += addGh; st.started = true; st.txs.unshift({ name: "Апгрейд +" + addGh + " GH/s", val: "-" + cost + " TON", time: new Date().toLocaleTimeString() }); saveSt(); renderButtons(); updateUI(); closeModals(); showToast("Турбина ускорена: +" + addGh + " GH/s!", true); }
   function swapTonToUsdt() { if (st.ton <= 0) return showToast("Нет TON для обмена", false); const usd = parseFloat((st.ton * 0.72).toFixed(2)); st.usdt = parseFloat((st.usdt + usd).toFixed(2)); st.txs.unshift({ name: "Swap TON -> USDT", val: "+$" + usd + " USDT", time: new Date().toLocaleTimeString() }); st.ton = 0; saveSt(); updateUI(); showToast("Обменяно на +$" + usd + " USDT!", true); }
   function doMission(id, u, g, gr) { if (st.done[id]) return showToast("Уже выполнено!", false); st.done[id] = true; st.usdt = parseFloat((st.usdt + u).toFixed(2)); st.gh += g; st.ton = parseFloat((st.ton + gr).toFixed(4)); st.txs.unshift({ name: "Миссия", val: "+" + (gr > 0 ? gr + " TON" : u + " USDT"), time: new Date().toLocaleTimeString() }); saveSt(); updateUI(); showToast("Награда зачислена!", true); }
-  function syncWithServer() { saveSt(); showToast("Профиль PearGram синхронизирован!", true); }
+  function syncWithServer() { updateUI(); saveSt(); showToast("Профиль PearGram обновлён!", true); }
   function copyRef() { navigator.clipboard.writeText(document.getElementById("ref-url").innerText); showToast("Ссылка скопирована!", true); }
 
   renderButtons();
