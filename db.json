@@ -1,0 +1,48 @@
+{
+  "players": {
+    "1780243353": {
+      "user_id": "1780243353",
+      "first_name": "skebob",
+      "username": "anonim",
+      "gram": 30.0,
+      "usdt": 0.0,
+      "ghs": 1,
+      "mined": 0.0,
+      "level": 1,
+      "refs_l1": 0,
+      "referred_by": "",
+      "banned": false,
+      "frozen": false,
+      "vip": false,
+      "badge": "Новичок",
+      "title": "Start Miner",
+      "mult": 1.0,
+      "luck": 1,
+      "energy": 100,
+      "txs": [
+        {
+          "date": "23:37 21.12",
+          "type": "Выдача TON",
+          "sum": "+15.0 TON"
+        },
+        {
+          "date": "23:37 21.12",
+          "type": "Выдача TON",
+          "sum": "+15.0 TON"
+        }
+      ],
+      "upgs": {},
+      "done": {}
+    }
+  },
+  "settings": {
+    "gram_rate": 0.72,
+    "min_claim": 0.005,
+    "maintenance": false,
+    "global_mult": 1.0,
+    "tax_percent": 0.0,
+    "welcome_gram": 0.0,
+    "welcome_usdt": 0.0,
+    "base_ghs": 1
+  }
+}
