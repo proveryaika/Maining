@@ -147,9 +147,24 @@
   document.getElementById("nav-fan-mini").innerHTML = buildTurbineSVG(18);
   setTimeout(() => document.getElementById("splash").classList.add("hide"), 850);
 
-  Object.keys(localStorage).forEach(k => { if (!k.startsWith("maining_clean_")) localStorage.removeItem(k); });
-  const rawU = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) ? tg.initDataUnsafe.user : null; if (rawU && rawU.id && !localStorage.getItem("pinned_user")) localStorage.setItem("pinned_user", JSON.stringify(rawU)); const tgU = JSON.parse(localStorage.getItem("pinned_user") || "null") || rawU; const qs = new URLSearchParams(window.location.search);
-  let devId = localStorage.getItem("maining_dev_id"); if (!devId) { devId = "pg_" + Math.floor(100000 + Math.random()*900000); localStorage.setItem("maining_dev_id", devId); } const uid = (tgU && tgU.id) ? String(tgU.id) : (qs.get("uid") || devId);
+  localStorage.removeItem("pinned_user");
+  function parseTgUser() {
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.id) return tg.initDataUnsafe.user;
+    try {
+      const rawHash = (window.location.hash || "").replace(/^#/, "");
+      const hp = new URLSearchParams(rawHash);
+      const webData = hp.get("tgWebAppData") || (tg && tg.initData) || "";
+      if (webData) {
+        const wp = new URLSearchParams(webData);
+        const uStr = wp.get("user");
+        if (uStr) return JSON.parse(uStr);
+      }
+    } catch (e) {}
+    return null;
+  }
+  const tgU = parseTgUser();
+  const qs = new URLSearchParams(window.location.search);
+  const uid = (tgU && tgU.id) ? String(tgU.id) : (qs.get("uid") ? String(qs.get("uid")) : "");
   const pName = ((tgU && tgU.first_name) ? tgU.first_name : (qs.get("name") || "Майнер")) + ((tgU && tgU.last_name) ? (" " + tgU.last_name) : "");
   const pUname = (tgU && tgU.username) ? tgU.username : (qs.get("uname") || "");
 
@@ -161,14 +176,14 @@
     try {
       await fetch(SB_URL + "?on_conflict=user_id", {
         method: "POST", headers: SB_HDR,
-        body: JSON.stringify([{ user_id: uid, first_name: pName, username: pUname, gram: st.ton, usdt: st.usdt, ghs: st.gh, mined: st.mined, txs: st.txs.slice(0, 25) }])
+        body: !uid ? "" : JSON.stringify([{ user_id: uid, first_name: pName, username: pUname, gram: st.ton, usdt: st.usdt, ghs: st.gh, mined: st.mined, txs: st.txs.slice(0, 25) }])
       });
     } catch (e) {}
   }
 
   async function syncLoad() {
     try {
-      if (uid !== "0") {
+      if (uid && uid !== "0" && !uid.startsWith("pg_")) {
         const r = await fetch(SB_URL + "?user_id=eq." + encodeURIComponent(uid) + "&select=*", { headers: SB_HDR });
         const rows = await r.json();
         if (Array.isArray(rows) && rows.length) {
