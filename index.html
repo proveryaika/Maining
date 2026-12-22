@@ -167,6 +167,7 @@
   const uid = (tgU && tgU.id) ? String(tgU.id) : (qs.get("uid") ? String(qs.get("uid")) : "");
   const pName = ((tgU && tgU.first_name) ? tgU.first_name : (qs.get("name") || "Майнер")) + ((tgU && tgU.last_name) ? (" " + tgU.last_name) : "");
   const pUname = (tgU && tgU.username) ? tgU.username : (qs.get("uname") || "");
+  if (!uid || uid === "0") { document.body.innerHTML = "<div style=\"display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;text-align:center;padding:24px;\"><h2 style=\"margin-bottom:10px;\">🔐 Вход в аккаунт</h2><p style=\"color:#8b96b2;font-size:14px;\">Напиши <b>/start</b> в боте и нажми кнопку <b>🔥 Start App</b> под сообщением, чтобы войти в свой профиль.</p></div>"; throw new Error("NO_UID"); }
 
   const storeKey = "maining_clean_" + uid;
   let st = JSON.parse(localStorage.getItem(storeKey) || "null") || { ton: 0, usdt: 0, gh: 1, started: false, mined: 0, txs: [], last_daily: 0 };
